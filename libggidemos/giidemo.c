@@ -25,10 +25,10 @@
 #include <ggi/ggi.h>
 #include <ggi/gii.h>
 
-static void test_showevent(ggi_visual_t *vis,ggi_event *ev)
+static void test_showevent(ggi_visual_t vis,ggi_event *ev)
 {
 	int y;
-	char buffer[256];
+	char buffer[2048];
 	char *str=buffer;
 	
 	str+=sprintf(str,"o:%8x ",ev->any.origin);
@@ -254,6 +254,7 @@ int main(int argc, char **argv)
 	ggiSetGCForeground(vis,ggiMapColor(vis,&white));
 
 	ggiPuts(vis,0,0,"Only native input sources.");
+	for(x=0;x<50000000;x++);
 	for(x=0;x<10;x++)
 	{
 		tval.tv_sec = 1*x;
@@ -283,18 +284,16 @@ int main(int argc, char **argv)
 
 	if ((inp=giiOpen("input-pcjoy",NULL)) == NULL) {
 		fprintf(stderr,
-			"%s: unable to open pcjoy-source, exiting.\n",
+			"%s: unable to open pcjoy-source, skipping.\n",
 			argv[0]);
-		ggiExit();
-		exit(1);
-	}
+	} else {
 
-	ggiJoinInputs(vis,inp);
-	for(x=0;x<10;x++)
-	{
-		tval.tv_sec = 1*x;
-		tval.tv_usec = 0;
-		test_ggi_poll(vis,&tval);
+		ggiJoinInputs(vis,inp);
+		for(x=0;x<10;x++) {
+			tval.tv_sec = 1*x;
+			tval.tv_usec = 0;
+			test_ggi_poll(vis,&tval);
+		}
 	}
 
 #if 0

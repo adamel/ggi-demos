@@ -3,7 +3,7 @@ PGFLAGS = #-pg
 CFLAGS = -Wall -O2 -pedantic $(INCLUDES) $(PGFLAGS) -D_REENTRANT
 LDFLAGS = $(LIBS) -lggi -lm $(PGFLAGS)
 
-all:	3d alpha_ggis subdemo spinmodule.so dots
+all:	3d alpha_ggis subdemo spinmodule.so dots giidemo
 
 3d:	3d.o
 
