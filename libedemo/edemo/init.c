@@ -3,8 +3,8 @@
 
    Edemo extension initialization.
 
-   Authors:	1999 Andreas Beck	[becka@ggi-project.org]
-   		1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Authors:	1999 Andreas Beck		[becka@ggi-project.org]
+   		1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
   
    This code is placed in the public domain and may be used freely for any
    purpose.
@@ -79,7 +79,8 @@ static int changed(ggi_visual_t vis, int whatchanged)
 				/* No special implementation for this sublib */
 				continue;
 			}
-			lib = ggiExtensionLoadDL(vis, fname, args, NULL);
+			lib = ggiExtensionLoadDL(vis, fname, args, NULL,
+						 "EDEMOdl_");
 		}
 	}
 	break;

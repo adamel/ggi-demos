@@ -3,7 +3,7 @@
 
    Edemo implementation for "my" target - everything in a single file.
 
-   Authors:	1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Authors:	1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
   
    This code is placed in the public domain and may be used freely for any
    purpose.
@@ -39,23 +39,45 @@ int EDEMO_my_function2(ggi_visual_t vis, int arg1, int arg2)
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	printf("LibEDEMO: GGIdlinit(%p, %s, %p) called for my-edemo sublib\n",
-	       vis, args ? args : "(NULL)", argptr);
+	printf("LibEDEMO: GGIopen(%p, %p, %s, %p, %p) called for my_edemo sublib\n",
+	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 	LIBGGI_EDEMOEXT(vis)->function1 = EDEMO_my_function1;
 	LIBGGI_EDEMOEXT(vis)->function2 = EDEMO_my_function2;
 
-	return GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION;
+	return 0;
 }
 
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	printf("LibEDEMO: GGIdlcleanup(%p) called for my-edemo sublib\n", vis);
+	printf("LibEDEMO: GGIclose(%p, %p) called for my_edemo sublib\n",
+	       vis, dlh);
 
 	return 0;
+}
+
+int EDEMOdl_my_edemo(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 /* This should be included by exactly _one_ file in each sublib. */
