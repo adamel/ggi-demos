@@ -46,7 +46,9 @@ ggi_pixel white;
 ggi_pixel red;
 ggi_pixel black;
 
-struct rgb { unsigned char r,g,b; };
+struct rgb {
+	unsigned char r,g,b;
+};
 
 struct texture {
 	int filex,filey;
@@ -62,7 +64,7 @@ void usage(const char *prog)
 		        "%s [[-slavex,slavey] [program]]* \n\n"
 		        "Example: %s -320,200 nixterm -160,100 ./demo"
 			,prog,prog);
-	exit(1);
+	exit(EXIT_FAILURE);
 }
 
 /* Palette helper function
@@ -73,10 +75,10 @@ static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
 
 	int depth, numcols;
 
-	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-	ggi_color white  = { 0xffff, 0xffff, 0xffff };
-	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
-	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+	ggi_color black  = { 0x0000, 0x0000, 0x0000, 0x0000 };
+	ggi_color white  = { 0xffff, 0xffff, 0xffff, 0x0000 };
+	ggi_color blue   = { 0x0000, 0x0000, 0xffff, 0x0000 };
+	ggi_color yellow = { 0xffff, 0xffff, 0x0000, 0x0000 };
 
 
 	ggiGetMode(vis, &mode);
@@ -110,9 +112,9 @@ static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
 			g = j & gmask;  j >>= gnum;
 			r = j & rmask;
 
-			palette[i].r = r * 0xffff / rmask;
-			palette[i].g = g * 0xffff / gmask;
-			palette[i].b = b * 0xffff / bmask;
+			palette[i].r = (uint16)(r * 0xffff / rmask);
+			palette[i].g = (uint16)(g * 0xffff / gmask);
+			palette[i].b = (uint16)(b * 0xffff / bmask);
 		}
         }
 

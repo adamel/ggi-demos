@@ -1,6 +1,7 @@
 CC = gcc
 PGFLAGS = #-pg
-CFLAGS = -Wall -O2 -pedantic $(INCLUDES) $(PGFLAGS) -D_REENTRANT
+WARNINGS = -Wall -Wpointer-arith -Wsign-compare -Wswitch
+CFLAGS = -O2 $(WARNINGS) $(INCLUDES) $(PGFLAGS) -D_REENTRANT
 LDFLAGS = $(LIBS) -lggi -lm $(PGFLAGS)
 
 all:	3d alpha_ggis subdemo spinmodule.so dots giidemo rds mandel testpattern polar
