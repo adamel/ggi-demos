@@ -622,7 +622,6 @@ int main(int argc, char **argv)
 	ggi_color map;		/* Helper for color mapping */
 
 	ggi_graphtype type;	/* graphics type */
-	int bitsize;		/* bit size */
 
 	int err, x;		/* counters and other helpers. */
 
@@ -718,7 +717,6 @@ int main(int argc, char **argv)
 	vissizey = mode.visible.y;
 	slavesizex = mode.visible.x / 2;
 	slavesizey = mode.visible.y / 2;
-	bitsize = GT_SIZE(mode.graphtype);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 		ggiSetColorfulPalette(vis);
@@ -763,7 +761,7 @@ int main(int argc, char **argv)
 		submode[x].virt.y = slavesizey;
 
 		memlen =
-		    submode[x].virt.x * submode[x].virt.y * GT_ByPP(bitsize) +
+		    submode[x].virt.x * submode[x].virt.y * GT_ByPP(mode.graphtype) +
 		    64 * 1024;
 		/* Add some slack for the -input queues */
 
