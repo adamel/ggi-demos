@@ -1,4 +1,4 @@
-/*
+/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Edemo extension initialization.
@@ -79,7 +79,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		clearfuncs(LIBGGI_EDEMOEXT(vis));
 
 		for (i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
-			strcat(api,"-edemo");
+			ggstrlcat(api,"-edemo",sizeof(api));
 			fname = ggMatchConfig(_edemoConfigHandle, api, NULL);
 			if (fname == NULL) {
 				/* No special implementation for this sublib */
