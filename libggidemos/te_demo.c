@@ -56,13 +56,18 @@ int main(int argc, char **argv)
 { 
 	ggi_visual_t vis;
 
-	int x, y, w, h;
+	int x, y;
+	int w, h, hw, hh;
 	int quit=0;
 
 	ggi_mode mode;
 	
 	char *prog;
 	char *target_str = NULL;
+
+	enum { KIND_ALL, KIND_R, KIND_G, KIND_B } kind = KIND_ALL;
+
+	float red, green, blue;
 
 	
 	/* initialize */
@@ -92,6 +97,30 @@ int main(int argc, char **argv)
 		if (CMP_OPT("-t", "--target", 1)) {
 
 			target_str = argv[1];
+			argv += 2; argc -= 2;
+			continue;
+		}
+			
+		if (CMP_OPT("-b", "--blue", 1)) {
+
+			kind = KIND_B;
+			blue = (int) strtol(argv[1], NULL, 0);
+			argv += 2; argc -= 2;
+			continue;
+		}
+			
+		if (CMP_OPT("-r", "--red", 1)) {
+
+			kind = KIND_R;
+			red = (int) strtol(argv[1], NULL, 0);
+			argv += 2; argc -= 2;
+			continue;
+		}
+			
+		if (CMP_OPT("-g", "--green", 1)) {
+
+			kind = KIND_G;
+			green = (int) strtol(argv[1], NULL, 0);
 			argv += 2; argc -= 2;
 			continue;
 		}
@@ -133,11 +162,8 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
-	if (GT_SCHEME(mode.graphtype) != GT_TRUECOLOR) {
-		fprintf(stderr, "te_demo: Display is not truecolor !\n");
-		ggiClose(vis);
-		ggiExit();
-		exit(1);
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		ggiSetColorfulPalette(vis);
 	}
 	
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -146,16 +172,18 @@ int main(int argc, char **argv)
 	ggiFPrintMode(stderr, &mode);
 	fprintf(stderr, "\n");
 
-	w = mode.virt.x;
-	h = mode.virt.y;
+	w = mode.virt.x & ~1;  hw = w / 2;
+	h = mode.virt.y & ~1;  hh = h / 2;
 
 	/* draw a colorful pattern */
 
-	for (y=0; y < h/2; y++)
-	for (x=0; x < w/2; x++) {
+	if (kind != KIND_ALL) goto normalpat;
 
-		int xi = (w/2-x-1) * 0x10000 / (w/2);
-		int yi = (h/2-y-1) * 0x10000 / (h/2);
+	for (y=0; y < hh; y++)
+	for (x=0; x < hw; x++) {
+
+		int xi = (hw - x - 1) * 0xffff / (hw - 1);
+		int yi = (hh - y - 1) * 0xffff / (hh - 1);
 		int zi = MAX(xi, yi);
 
 		ggi_color R_G;
@@ -163,17 +191,56 @@ int main(int argc, char **argv)
 		ggi_color G_B;
 		ggi_color B_W;
 
-
 		R_G.r = yi;  R_G.g = xi;  R_G.b = 0;
 		R_B.r = yi;  R_B.g = 0;   R_B.b = xi;
 		G_B.r = 0;   G_B.g = xi;  G_B.b = yi;
 		B_W.r = zi;  B_W.g = zi;  B_W.b = zi;
 
-		ggiPutPixel(vis, x,     y,     ggiMapColor(vis, &R_G));
-		ggiPutPixel(vis, w-x-1, y,     ggiMapColor(vis, &R_B));
-		ggiPutPixel(vis, x,     h-y-1, ggiMapColor(vis, &G_B));
-		ggiPutPixel(vis, w-x-1, h-y-1, ggiMapColor(vis, &B_W));
-	}
+		ggiPutPixel(vis,x,    y,    ggiMapColor(vis,&R_G));
+		ggiPutPixel(vis,w-x-1,y,    ggiMapColor(vis,&R_B));
+		ggiPutPixel(vis,x,    h-y-1,ggiMapColor(vis,&G_B));
+		ggiPutPixel(vis,w-x-1,h-y-1,ggiMapColor(vis,&B_W));
+
+		if ((x == 0) && ((y % 8) == 0)) {
+			ggiFlush(vis);
+		}
+	} 
+	
+	goto evloop;
+	
+	normalpat:
+
+	for (y=0; y < h; y++)
+	for (x=0; x < w; x++) {
+
+		int xi = x * 0xffff / (w - 1);
+		int yi = y * 0xffff / (h - 1);
+
+		ggi_color col;
+
+		switch (kind) {
+
+		    case KIND_R:
+			col.r = red; col.g = yi; col.b = xi;
+			break;
+			
+		    case KIND_G:
+			col.r = xi; col.g = green; col.b = yi;
+			break;
+			
+		    case KIND_B:
+			col.r = xi; col.g = yi; col.b = blue;
+			break;
+		}
+			
+		ggiPutPixel(vis, x, y, ggiMapColor(vis, &col));
+
+		if ((x == 0) && ((y % 8) == 0)) {
+			ggiFlush(vis);
+		}
+	} 
+
+	evloop:
 
 	ggiFlush(vis);
 
