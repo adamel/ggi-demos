@@ -706,6 +706,30 @@ int main(int argc,char *argv[])
 		 if (cmpstr("system")) 
 	 		system(scp);
 		 else 
+		 if (cmpstr("save_c")) {
+		 	ggi_pixel gp;
+			printf("kgi_color coltab[256]={\n");
+			for(x=0;x<255;x++)
+				printf("  { %d,%d,%d },\n",
+					locregs[x].r*0x101,
+					locregs[x].g*0x101,
+					locregs[x].b*0x101);
+			printf("  { %d,%d,%d } };",
+				locregs[x].r*0x101,
+				locregs[x].g*0x101,
+				locregs[x].b*0x101);
+
+			printf("unsigned char pixels[320*200+1]={\n");
+
+			for(y=0;y<200;y++)
+				for(x=0;x<320;x++) {
+					ggiGetPixel(vis,x,y,&gp);
+					printf("%d,%c",
+						gp&0xff, (x&0xf)==0x0f ? '\n' : ' ');
+				}
+			printf("\n};\n");
+		 }
+		 else 
 		 if (cmpstr("key")) { 
 	 		ggiGetc(vis); 
 		 }
