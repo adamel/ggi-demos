@@ -299,7 +299,7 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 			if ((pixel=SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file)) || !transp)
 				ggiPutPixel(vis,min.xpos,y1,pixel);
 		} else {
-			patxadd=(max.patx-min.patx)/(xx=(max.xpos-min.xpos));
+			patxadd=(max.patx-min.patx)/(xx=(max.xpos-min.xpos+1));
 			patyadd=(max.paty-min.paty)/xx;
 			min.patx+=FP_HALF;
 			min.paty+=FP_HALF;
