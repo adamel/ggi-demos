@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.8 2003/05/09 22:08:38 cegger Exp $
+dnl $Id: configure.in,v 1.9 2003/07/14 16:39:27 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -30,15 +30,15 @@ build_my_target="auto"
 dnl ========================================================================
 dnl Checks for programs.
 
-dnl Check for C compiler
+AC_PROG_AWK
 AC_PROG_CC
-dnl Tell the build system that this is a well-written extension from which
-dnl it is possible to build Win32 DLLs
-AC_LIBTOOL_WIN32_DLL
-dnl Configure libtool
-AM_PROG_LIBTOOL
-dnl Check for the 'install' program
+AC_PROG_CPP
 AC_PROG_INSTALL
+AC_PROG_LN_S                                       
+AC_PROG_MAKE_SET
+
+AC_LIBTOOL_WIN32_DLL
+AM_PROG_LIBTOOL
 
 
 dnl ========================================================================
@@ -99,6 +99,9 @@ dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
+
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -107,14 +110,7 @@ dnl Checks for library functions.
 dnl ========================================================================
 dnl LibGGI must be built
 
-ggi_missing_part=no
-
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
-
-if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
-  ggi_missing_part=yes
-fi
-
+GGI_CHECKLIB([EDEMO extension])
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
@@ -236,10 +232,3 @@ doc/Makefile
 m4/Makefile
 libedemo.conf
 )
-
-if test "$ggi_missing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGGI is not properly installed on the system. You need LibGGI for
-building the EDEMO extension. Please compile LibGGI first.
-])
-fi
