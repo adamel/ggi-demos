@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: giidemo.c,v 1.4 2004/09/18 12:45:48 cegger Exp $
  * giidemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a 
@@ -87,7 +87,7 @@ static void test_ggi_poll(ggi_visual_t vis, struct timeval *tval)
 
 	mask = ggiEventPoll(vis, emAll, tval);
 	sprintf(text, "0x%8x=ggiEventPoll(%p,emAll,&{%d,%d});",
-		mask, vis, (int) tval->tv_sec, (int) tval->tv_usec);
+		mask, (void *)vis, (int) tval->tv_sec, (int) tval->tv_usec);
 	ggiPuts(vis, 0, 20, text);
 	if (mask) {
 		/*printf("0x%8x ",mask); */
