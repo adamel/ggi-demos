@@ -15,6 +15,8 @@
 #include <stdlib.h>
 #include <ggi/ggi.h>
 
+#include <pthread.h>
+
 void *module_main(ggi_visual_t *myvis)
 {
 	int x,y,dx,dy,c,cnt;
@@ -58,6 +60,7 @@ void *module_main(ggi_visual_t *myvis)
 		if (y+10>ymax) dy=-1;
 		if (x<1) dx=1;
 		if (y<1) dy=1;
+		pthread_testcancel();
 	} while(cnt--);
 	return NULL;
 }

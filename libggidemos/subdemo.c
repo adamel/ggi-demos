@@ -52,7 +52,7 @@ void waitabit(void)
 	 */
 	ggiFlush(vis);
 
-#if 1	/* activate this to test waiting for max times. 
+#if 0	/* activate this to test waiting for max times. 
 	 * It will cause the wait to not block indefinitely but only for
 	 * 5 seconds. However it will loose the 'q' functionality.
          */
@@ -139,9 +139,31 @@ int main(int argc,char **argv)
 		{GGI_AUTO,GGI_AUTO}     /* Font size */
 	};
 
+	/* Now for the real fun. We will start two bouncing boxes inside two subvisuals later.
+	 * The program doing the rendering is external. This is the dlopen handle to it.
+	 */
+	void *spinner_dlhand;
+
+	/* And that's the function we import from there.
+	 */
+	void *(*modulemain)(void *vis);
+
+	/* Now for the two threads we will spawn:
+	 */
+	pthread_t newthread1,newthread2;
+
 
 	/* Set up the random number generator. */
 	srandom(time(NULL));
+
+	/* Open the module silently fail if missing.
+	 */
+	modulemain=NULL;
+	spinner_dlhand=dlopen("./spinmodule.so",RTLD_NOW);
+	if (spinner_dlhand)
+		modulemain=dlsym(spinner_dlhand,"module_main");
+	else
+		modulemain=NULL;
 
 	/* Initialize the GGI library. This must be called before any other 
 	 * GGI function. Otherwise behaviour is undefined.
@@ -334,6 +356,15 @@ int main(int argc,char **argv)
 
 waitabit();
 
+	/* Now we start up the threads ...
+	 */
+
+	if (modulemain) {
+		pthread_create(&newthread1, NULL, modulemain, sub2);
+		pthread_create(&newthread2, NULL, modulemain, sub3);
+	}
+
+	
 	/* Check the colormapping code. Draw four horizontal bars in red/green
 	 * blue and grey.
 	 */
@@ -593,25 +624,14 @@ waitabit();
 		if (ggiKbhit(vis)) break;
 	}
 		
+	/* We will now cancel one thread, to see if that works.
+	 */
+	if (modulemain) {
+		pthread_cancel(newthread2);
+	}
+
 waitabit();
 
-	{
-		void *bla;
-		pthread_t newthread1,newthread2;
-		void *(*modulemain)(void *vis);
-		bla=dlopen("./spinmodule.so",RTLD_NOW);
-		printf("hand=%p\n",bla);
-		modulemain=dlsym(bla,"module_main");
-		printf("modulemain=%p\n",modulemain);
-		printf("first start o.k.\n");
-		pthread_create(&newthread1, NULL, modulemain, sub2);
-		printf("thread spawned.\n");
-		pthread_create(&newthread2, NULL, modulemain, sub3);
-		printf("thread spawned.\n");
-
-//		dlclose(bla);
-		ggiGetc(root);
-	}
 
 	/* The usual "draw random sized box" test */
 	ggiSetGCForeground(vis,0);
@@ -723,6 +743,17 @@ waitabit();
 
 waitabit();
 	
+	/* Cancel second thread. We want to give up the dl.
+	 */
+	if (modulemain) {
+		pthread_cancel(newthread1);
+		pthread_join(newthread1,NULL);
+		pthread_join(newthread2,NULL);
+	}
+
+	if (spinner_dlhand)
+		dlclose(spinner_dlhand);
+
 	/* O.K. - all done. we will now cleanly shut down LibGGI.
 	 */
 
