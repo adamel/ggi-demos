@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = 1.4 foreign
 
 bin_PROGRAMS = 3d alpha_ggis dots ggibench giidemo mandel \
-		polar rds shmdemo spinmodule.so subdemo te_demo \
+		polar rds shmdemo subdemo te_demo \
 		testpattern
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
@@ -19,8 +19,8 @@ libspinmodule_la_LDFLAGS = ${extra_libraries} -module		\
 		-avoid-version -no-undefined -export-symbols	\
 		${srcdir}/EXPSYMS_spinmodule
 
-spinmodule.so$(EXEEXT):
-	cp ./.libs/libspinmodule.so .
+libspinmodule.$(DLLEXT):
+	cp ./.libs/libspinmodule.$(DLLEXT) .
 
 EXTRA_DIST = autogen.sh checkversion.sh genlibtool genlibtool.in \
 	3d.6 ggibench.h
