@@ -535,7 +535,7 @@ static int spawn_bg(char *what)
 	if (pid == -1)
 		return -1;
 	if (pid == 0) {
-		execlp("/bin/sh", "/bin/sh", "-c", what, NULL);
+		execlp("/bin/sh", "/bin/sh", "-c", what, (void *)NULL);
 		exit(127);
 	} else
 		return pid;
