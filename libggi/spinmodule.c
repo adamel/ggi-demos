@@ -18,6 +18,9 @@
 #define __C_ASM_H /* Workaround for retarded Digital Unix headers */
 #include <pthread.h>
 
+
+void *module_main(ggi_visual_t myvis);
+
 void *module_main(ggi_visual_t myvis)
 {
 	int x,y,dx,dy,c,cnt;
@@ -50,7 +53,7 @@ void *module_main(ggi_visual_t myvis)
 	x=y=0;dx=dy=1;c=0;cnt=6000;
 
 	do {
-		ggiSetGCForeground(myvis,c++);
+		ggiSetGCForeground(myvis, (ggi_pixel)(c++));
 		ggiDrawBox(myvis,x,y,10,10);
 		ggiFlushRegion(myvis,x-1,y-1,12,12);	/* tricky - eh ?*/
 		usleep(10000);

@@ -33,20 +33,22 @@ ggi_visual_t root,vis,sub2,sub3;
 #include <dlfcn.h>
 #define __C_ASM_H /* Workaround for retarded Digital Unix headers */
 #include <pthread.h>
-       
+
+#if 0	/* Defined, but unused */       
 /* In case we were called with wrong parameters, give an explanation.
  */
-void usage(const char *prog)
+static void usage(const char *prog)
 {
 	fprintf(stderr,"Usage:\n\n"
 		       "%s <bpp> <xsize> <ysize> [<virtx> <virty>]\n\n"
 		       "Default: %s 8 320 200 320 200\n",prog,prog);
 	exit(1);
 }
+#endif
 
 /* Wait for a keypress. Shut down everything, if "q" is pressed.
  */
-void waitabit(void)
+static void waitabit(void)
 {
 	int key;
 
@@ -79,12 +81,12 @@ void waitabit(void)
 
 /* Pixel value for black and white. See main() on how to get at it.
  */
-static ggi_uint black;
-static ggi_uint white;
+static ggi_pixel black;
+static ggi_pixel white;
 
 /* Print the name of the current test in the top left corner.
  */
-void TestName(const char *name)
+static void TestName(const char *name)
 {
 	ggiSetGCForeground(vis,white);
 	ggiPuts(vis,0,0,name);
@@ -102,7 +104,9 @@ int main(int argc,char **argv)
 	 * and helper-variables.
 	 */
 
+#if 0	/* Defined, but unused */
 	const char *prog=argv[0];	/* Make an alias for the program name */
+#endif
 
 	ggi_graphtype type;		/* This is an enum holding the requested
 					 * type of graphics mode. See the mode setting
@@ -149,7 +153,7 @@ int main(int argc,char **argv)
 
 	/* And that's the function we import from there.
 	 */
-	void *(*modulemain)(void *vis);
+	void *(*modulemain)(void *);
 
 	/* Now for the two threads we will spawn:
 	 */
@@ -157,7 +161,7 @@ int main(int argc,char **argv)
 
 
 	/* Set up the random number generator. */
-	srandom(time(NULL));
+	srandom((unsigned long)time(NULL));
 
 	/* Open the module silently fail if missing.
 	 */
@@ -185,7 +189,7 @@ int main(int argc,char **argv)
 	 * on the calling environment (Linux console, X, ...). You can 
 	 * explicitly set this in the LIBGGI_DISPLAY environment variable.
 	 */
-	if ((vis=ggiOpen(NULL)) == NULL) {
+	if ((vis = ggiOpen(NULL)) == NULL) {
 		fprintf(stderr,
 			"%s: unable to open default visual, exiting.\n",
 			argv[0]);
@@ -329,7 +333,7 @@ int main(int argc,char **argv)
 	/* Wait for any keypress. 
 	 * This is a blocking call which returns a 16 bit wide unicode character.
 	 * See the comments at waitabit() for details. Do not just do things like
-	 * if (ggiGetc=='y') yes();.
+	 * if (ggiGetc == 'y') yes();.
 	 */
 	ggiGetc(root);
 	ggiFlush(root);
@@ -338,7 +342,7 @@ int main(int argc,char **argv)
 	 * ggiPuts and friends are very simple and always use a small pixmap font. 
 	 * Scalable and outline fonts are found in libggi-2D.
 	 */
-	for (i=0;i<1024;i++) {
+	for (i = 0; i < 1024; i++) {
 
 		/* Set the foreground color to some arbitrary values. 
 		 * Please note that there is no guarantee what colors will appear.
@@ -348,8 +352,8 @@ int main(int argc,char **argv)
 		 * 16 bits from a 32 bit value, nothing visible would be drawn.
 		 */
 
-		ggiSetGCForeground(vis,i);
-		ggiSetGCForeground(sub2,i);
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
+		ggiSetGCForeground(sub2,(ggi_pixel)(i));
 
 		x=random()%vx;	/* Get some random starting point on the virtual screen. */
 		y=random()%vy;
@@ -389,7 +393,7 @@ waitabit();
 	 */
 	TestName("MapColor");
 
-	for (i=0;i<sx;i++) {
+	for (i = 0; i < sx; i++) {
 
 		ggi_color col;
 
@@ -437,7 +441,7 @@ waitabit();
 	}
 	ggiFlush(vis);ggiFlush(sub3);
 
-waitabit();
+	waitabit();
 
 
 	/* Now the memvisual and crossblitting code.
@@ -465,14 +469,15 @@ waitabit();
 
 		/* Now draw some string in the truecolor visual and blit it across. 
 		 */
-		for (i=0;i<3*256;i++) {
+		for (i = 0; i < 3*256; i++) {
 
 			/* Note that this normally does not guarantee any given color. 
 			 * Use ggiMapColor, if you want that.
 			 * However as the author knows the organization of the memvisual,
 			 * so he's sure this always gives a blue->green->red sequence.
 			 */
-			ggiSetGCForeground(memvis,x=( (i&255) << ( (i&0x300) >> 5) ));
+			x = ( (i & 255) << ( (i & 0x300) >> 5) );
+			ggiSetGCForeground(memvis, (ggi_pixel)(x));
 			x=random()%(sx-80);
 			y=random()%(sy-8);
 			ggiPuts(memvis,0,0,"ggiXBLit !");
@@ -508,8 +513,8 @@ waitabit();
 	y=random()%(vy-32);
 	dx=1;
 	dy=1;
-	for (i=0;i<64*1024;i++) {
-		ggiSetGCForeground(vis,i);
+	for (i = 0; i < 64*1024; i++) {
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		ggiDrawBox(vis,x,y,32,32);
 		x+=dx;
 		y+=dy;
@@ -530,9 +535,9 @@ waitabit();
 	/* Draw horizontal lines.
 	 */
 	TestName("HLine");
-	for (c=0;c<256;c++) {
-		for (i=0;i<sy;i++) {
-			ggiSetGCForeground(vis,c+i);
+	for (c = 0; c < 256; c++) {
+		for (i = 0; i < sy; i++) {
+			ggiSetGCForeground(vis, (ggi_pixel)(c+i));
 
 			/* Draw Horizontal lines starting at x=y=i of length vx-256.
 			 */
@@ -553,8 +558,8 @@ waitabit();
 	 */
 	TestName("VLine");
 	for (c=0;c<256;c++) {
-		for (i=0;i<256;i++) {
-			ggiSetGCForeground(vis,c+i);
+		for (i = 0; i < 256; i++) {
+			ggiSetGCForeground(vis, (ggi_pixel)(c+i));
 
 			/* Draw vertical lines at x=vx-i,y=i,height=20.
 			 */
@@ -572,8 +577,8 @@ waitabit();
 	 */
 	TestName("Hline Put");
 	{ char buffer[64*1024];	/* Hope this is enough ... */
-	  for(x=0;x<sizeof(buffer);x++) buffer[x]=x&0xff;
-	  for(y=10;y<vy;y++)
+	  for(x = 0; x < (int)sizeof(buffer); x++) buffer[x]=x&0xff;
+	  for(y = 10; y < vy; y++)
 	   ggiPutHLine(vis,0,y,vx,buffer);
 	}
 	ggiFlush(vis);
@@ -584,8 +589,8 @@ waitabit();
 	 */
 	TestName("PutBox");
 	{ char buffer[64*1024];	/* Hope this is enough ... */
-	  for(x=0;x<sizeof(buffer);x++) buffer[x]=x&0xff;
-	  for(y=10;y<vy;y+=10)
+	  for(x = 0; x < (int)sizeof(buffer); x++) buffer[x]=x&0xff;
+	  for(y = 10; y < vy; y += 10)
 	   ggiPutBox(vis,y,y,20,20,buffer);
 	}
 	ggiFlush(vis);
@@ -610,8 +615,8 @@ waitabit();
 
 	TestName("Line");
 	
-	for (i=0;i<vy;i++) {
-		ggiSetGCForeground(vis,i);
+	for (i = 0; i < vy; i++) {
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		ggiDrawLine(vis,0,i,vx-1,i);
 		if (ggiKbhit(vis)) break;
 	}
@@ -619,7 +624,7 @@ waitabit();
 	waitabit();
 
 	for (i=0;i<vx;i++) {
-		ggiSetGCForeground(vis,i);
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		ggiDrawLine(vis,i,0,i,vy-1);
 		if (ggiKbhit(vis)) break;
 	}
@@ -633,9 +638,9 @@ waitabit();
 	dx=-2;
 	dy=2;
 	for (i=0;i<8*1024;i++) {
-		ggiSetGCForeground(vis,i);
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		ggiDrawLine(vis,x,y,w,h);
-		ggiSetGCForeground(sub3,i);
+		ggiSetGCForeground(sub3, (ggi_pixel)(i));
 		ggiDrawLine(sub3,x,y,w,h);
 		x+=dx;
 		y+=dy;
@@ -668,7 +673,7 @@ waitabit();
 	TestName("Box");
 
 	for (i=0;i<8*1024;i++) {
-		ggiSetGCForeground(vis,i);
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		x=random()%vx;
 		y=random()%vy;
 		w=random()%(vx-x)+1;
@@ -715,7 +720,7 @@ waitabit();
 		r=random()%100;
 		x=random()%(vx-r);
 		y=random()%(vy-r);
-		ggiSetGCForeground(vis,i);
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		ggiDrawBox(vis,x-r,y-r,x+r,y+r);
 		if (ggiKbhit(vis)) break;
 	}
@@ -740,7 +745,7 @@ waitabit();
 		r=random()%100;
 		x=random()%(vx-r);
 		y=random()%(vy-r);
-		ggiSetGCForeground(vis,i);
+		ggiSetGCForeground(vis, (ggi_pixel)(i));
 		ggiDrawBox(vis,x-r,y-r,x+r,y+r);
 
 		/* This will only _force_ an update every 1024 circles.
