@@ -17,19 +17,17 @@ libspinmodule_la_SOURCES = spinmodule.c
 libspinmodule_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 \
 	-no-undefined -export-symbols $(srcdir)/EXPSYMS_spinmodule
 
-spinmodule.so:
+spinmodule.so$(EXEEXT):
 	cp ./.libs/libspinmodule.so .
 
 dnl 3d_LDADD = -lggi
 alpha_ggis_LDADD = -lggi
 dots_LDADD = -lggi
 ggibench_LDADD = -lggi
-giidemo_LDADD = -lggi
 mandel_LDADD = -lggi
 polar_LDADD = -lggi
 rds_LDADD = -lggi
 shmdemo_LDADD = -lggi
-subdemo_LDADD = -lggi
 te_demo_LDADD = -lggi
 testpattern_LDADD = -lggi
 
