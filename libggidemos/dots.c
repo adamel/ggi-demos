@@ -25,7 +25,7 @@ int NUMSTREAMS=8;
 // NUMPARTICLES - Maximum number of particles on screen
 int NUMPARTICLES=4000;
 
-ggi_visual_t *vis;
+ggi_visual_t vis;
 ggi_color Palette[256];
 ggi_pixel Lookup[256];
 

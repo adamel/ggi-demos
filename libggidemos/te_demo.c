@@ -67,7 +67,7 @@ int main(int argc, char **argv)
 
 	enum { KIND_ALL, KIND_R, KIND_G, KIND_B } kind = KIND_ALL;
 
-	float red, green, blue;
+	int red = 0, green = 0, blue = 0;
 
 	
 	/* initialize */
@@ -233,29 +233,30 @@ int main(int argc, char **argv)
 			break;
 		}
 
-if (0)
-{
-	int intens, rr, gg, bb;
+#if 0
+		if (0) {
+			int intens, rr, gg, bb;
 
-	rr = col.r; gg = col.g; bb = col.b;
+			rr = col.r; gg = col.g; bb = col.b;
 
-	intens = MAX(rr, MAX(gg, bb));
+			intens = MAX(rr, MAX(gg, bb));
 
-	if (intens < 0x100) {
-		col.r = col.g = col.b = 0;
-		goto endbit;
-	}
+			if (intens < 0x100) {
+				col.r = col.g = col.b = 0;
+				goto endbit;
+			}
 
-	rr = rr * 255 / intens;
-	gg = gg * 255 / intens;
-	bb = bb * 255 / intens;
+			rr = rr * 255 / intens;
+			gg = gg * 255 / intens;
+			bb = bb * 255 / intens;
 
-	col.r = rr << 8;
-	col.g = gg << 8;
-	col.b = bb << 8;
+			col.r = rr << 8;
+			col.g = gg << 8;
+			col.b = bb << 8;
 
-	endbit:
-}
+			endbit:
+		}
+#endif
 
 		ggiPutPixel(vis, x, y, ggiMapColor(vis, &col));
 
