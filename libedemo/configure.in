@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.12 2004/09/10 05:53:02 cegger Exp $
+dnl $Id: configure.in,v 1.13 2004/10/18 21:13:22 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.59])
@@ -212,9 +212,10 @@ done
 AC_SUBST(ggi_subdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED(EDEMOTAGLEN,$TAGLEN)
-AC_DEFINE_UNQUOTED(EDEMOPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(EDEMOCONFFILE,"$PATHTAG$static_sysconfdir/$ggi_subdir/$edemo_conffile")
+AC_DEFINE_UNQUOTED([EDEMOTAGLEN],$TAGLEN, [The length of the tag])
+AC_DEFINE_UNQUOTED([EDEMOPATHTAG],"$PATHTAG", [Tag to identify path to $edemo_conffile])
+AC_DEFINE_UNQUOTED([EDEMOCONFFILE],"$PATHTAG$static_sysconfdir/$ggi_subdir/$edemo_conffile",
+		[Tag plus full path to $edemo_conffile])
 
 AM_CONFIG_HEADER(config.h)
 
