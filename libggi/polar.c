@@ -1,6 +1,6 @@
 /*
  * polar.c
- * $Id: polar.c,v 1.2 2000/10/15 22:09:10 steve Exp $
+ * $Id: polar.c,v 1.1.1.1 2001/08/15 06:23:14 cegger Exp $
  *
  * by Steve Cheng (2000-10-15)
  *
@@ -62,7 +62,7 @@ int center_y;
 /*
  * Start up LibGGI.
  */
-void init_visual(void)
+static void init_visual(void)
 {
 	ggi_color col;
 	
@@ -118,7 +118,7 @@ void init_visual(void)
 /*
  * Clears the screen and draws the axes.
  */
-void setup_graph(void)
+static void setup_graph(void)
 {
 	ggiSetGCForeground(vis, background_pixelvalue);
 	ggiFillscreen(vis);
@@ -128,7 +128,7 @@ void setup_graph(void)
 	ggiDrawVLine(vis, center_x, 0, vis_mode.virt.y);
 }
 
-void graph(void)
+static void graph(void)
 {
 	double angle;
 	double radius;
@@ -176,7 +176,7 @@ void graph(void)
 /*
  * Cleanup LibGGI.
  */
-void deinit(void)
+static void deinit(void)
 {
 	ggiClose(vis);
 	ggiExit();

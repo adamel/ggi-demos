@@ -27,7 +27,7 @@
 
 static void test_showevent(ggi_visual_t vis,ggi_event *ev)
 {
-	int y;
+	unsigned int y;
 	char buffer[2048];
 	char *str=buffer;
 	

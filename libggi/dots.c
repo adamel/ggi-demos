@@ -47,7 +47,7 @@ struct PtType     *Stream, *Grav, *SVel;
 int UsedParticles = 0;
 int FrameNum;
 
-void SetupPalette(void) {
+static void SetupPalette(void) {
   int i;
   for (i = 0; i < 64; i++) {
     Palette[i].r = i*256*4;
@@ -68,14 +68,14 @@ void SetupPalette(void) {
   }
 }
 
-void LookupPalette(void) {
+static void LookupPalette(void) {
   int i;
   for (i = 0; i < 256; i++) {
     Lookup[i] = ggiMapColor(vis, Palette+i);
   }
 }
 
-int FindParticle(void) {
+static int FindParticle(void) {
   int i;
   for (i = 0; i < NUMPARTICLES; i++)
     if (!Particles[i].Alive) 
@@ -83,7 +83,8 @@ int FindParticle(void) {
   return -1;
 }
 
-void GenerateParticles(int Number, int SourceX, int SourceY, int Color) {
+static void GenerateParticles(int Number, int SourceX, int SourceY, int Color)
+{
   int i;
 
   while (Number-- > 0) {
@@ -108,7 +109,7 @@ void GenerateParticles(int Number, int SourceX, int SourceY, int Color) {
 #define Clamp(X,Max)  \
 	(((X) > (Max)) ? (Max) : (((X) < -(Max)) ? -(Max) : (X)))
 
-void DoSource(void) {
+static void DoSource(void) {
   int i, dx, dy;
   int Dist;
 

@@ -1,6 +1,6 @@
 CC = gcc
 PGFLAGS = #-pg
-WARNINGS = -Wall -Wpointer-arith -Wsign-compare -Wswitch
+WARNINGS = -Wall -Wpointer-arith -Wsign-compare -Wswitch -Wconversion -Wshadow -Wreturn-type -Wmissing-prototypes -Wstrict-prototypes
 CFLAGS = -O2 $(WARNINGS) $(INCLUDES) $(PGFLAGS) -D_REENTRANT
 LDFLAGS = $(LIBS) -lggi -lm $(PGFLAGS)
 
@@ -16,3 +16,6 @@ subdemo:	subdemo.o
 spinmodule.so:	spinmodule.c
 	gcc $(CFLAGS) -fPIC -shared -o spinmodule.so spinmodule.c
 
+
+clean:
+	rm -f *.o

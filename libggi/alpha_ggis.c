@@ -64,7 +64,7 @@ static int use_putbox;
 static ggi_pixel lookup[256];
 
 static void *image_buf;
-static int image_size;
+static size_t image_size;
 
 
 typedef struct texture
@@ -99,7 +99,7 @@ static void banner_size(int *width, int *height)
         }
 }
 
-static int random_in_range(int low, int high)
+static long random_in_range(int low, int high)
 {
 	return low + random() % (high-low+1);
 }
@@ -212,7 +212,7 @@ static void free_textures(void)
 	}
 }
 
-static void add_texture(int x, int y, uint8 color)
+static void add_texture(int x, int y, int color)
 {
         Texture *t;
 
@@ -355,12 +355,12 @@ int main(int argc, char **argv)
 
         /* initialize */
 
-        srand(time(NULL));
+        srand((unsigned int)time(NULL));
 
         banner_size(&banner_width, &banner_height);
 
-        banner_diag = sqrt(banner_width * banner_width +
-                              banner_height * banner_height);
+        banner_diag = sqrt((double)(banner_width * banner_width +
+                              banner_height * banner_height));
 
         screen_width  = DEFAULT_WIDTH;
         screen_height = DEFAULT_HEIGHT;
@@ -483,8 +483,8 @@ int main(int argc, char **argv)
 	screen_width  = vis_mode.visible.x;
 	screen_height = vis_mode.visible.y;
 
-        screen_diag = sqrt(screen_width  * screen_width +
-			   screen_height * screen_height);
+        screen_diag = sqrt((double)(screen_width  * screen_width +
+			   screen_height * screen_height));
 
         image_size = screen_width * screen_height * 1;
 
@@ -546,9 +546,9 @@ int main(int argc, char **argv)
 
 
 		if (use_putbox) {
-			memset(image_buf, lookup[0], image_size);
+			memset(image_buf, (int)lookup[0], image_size);
 		} else {
-			memset(image_buf, 0,         image_size);
+			memset(image_buf, (int)0,         image_size);
 		}
 
                 update_all_textures(millis);
@@ -579,7 +579,7 @@ int main(int argc, char **argv)
 				y -= screen_height;
 			}
 
-                        add_texture(x, y, random_in_range(0, 255));
+                        add_texture(x, y, (int)random_in_range(0, 255));
                 }
         }
 

@@ -42,9 +42,9 @@ int vissizex,vissizey;
 
 /* Pixel value for white, red and black. See main() on how to get at it.
  */
-ggi_pixel white;
-ggi_pixel red;
-ggi_pixel black;
+ggi_pixel white_pix;
+ggi_pixel red_pix;
+ggi_pixel black_pix;
 
 struct rgb {
 	unsigned char r,g,b;
@@ -58,7 +58,7 @@ struct texture {
 
 /* In case we were called with wrong parameters, give an explanation.
  */
-void usage(const char *prog)
+static void usage(const char *prog)
 {
 	fprintf(stderr, "Usage:\n\n"
 		        "%s [[-slavex,slavey] [program]]* \n\n"
@@ -67,6 +67,7 @@ void usage(const char *prog)
 	exit(EXIT_FAILURE);
 }
 
+#if 0	/* Defined, but unused */
 /* Palette helper function
  */
 static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
@@ -75,10 +76,10 @@ static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
 
 	int depth, numcols;
 
-	ggi_color black  = { 0x0000, 0x0000, 0x0000, 0x0000 };
-	ggi_color white  = { 0xffff, 0xffff, 0xffff, 0x0000 };
-	ggi_color blue   = { 0x0000, 0x0000, 0xffff, 0x0000 };
-	ggi_color yellow = { 0xffff, 0xffff, 0x0000, 0x0000 };
+	ggi_color black_col  = { 0x0000, 0x0000, 0x0000, 0x0000 };
+	ggi_color white_col  = { 0xffff, 0xffff, 0xffff, 0x0000 };
+	ggi_color blue_col   = { 0x0000, 0x0000, 0xffff, 0x0000 };
+	ggi_color yellow_col = { 0xffff, 0xffff, 0x0000, 0x0000 };
 
 
 	ggiGetMode(vis, &mode);
@@ -88,10 +89,10 @@ static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
 
 	if (depth < 3) {
 
-		palette[0] = black;
-		palette[1] = white;
-		palette[2] = blue;
-		palette[3] = yellow;
+		palette[0] = black_col;
+		palette[1] = white_col;
+		palette[2] = blue_col;
+		palette[3] = yellow_col;
 
 	} else {
 		int i;
@@ -120,6 +121,7 @@ static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
 
         ggiSetPalette(vis, 0, numcols, palette);
 }
+#endif
 
 typedef double Matrix3D[3][3];
 typedef double Vector3D[3];
@@ -131,7 +133,7 @@ typedef struct {
 	double		relfacing;
 } Plane3D;
 
-void Matrix_times_Vector(double *mat, double *vec, double *result)
+static void Matrix_times_Vector(double *mat, double *vec, double *result)
 {
 	int x,y;
 	for(x=0;x<3;x++) {
@@ -142,7 +144,7 @@ void Matrix_times_Vector(double *mat, double *vec, double *result)
 	}
 }
 
-void Matrix_times_Matrix(double *mat, double *mat2)
+static void Matrix_times_Matrix(double *mat, double *mat2)
 {
 	int x,y,z;
 	double result[9];
@@ -156,7 +158,8 @@ void Matrix_times_Matrix(double *mat, double *mat2)
 	memcpy(mat,result,sizeof(result));
 }
 
-double Matrix_Deter(double *mat)
+#if 0	/* Defined, but unused */
+static double Matrix_Deter(double *mat)
 {
 	return  mat[0+3*0]*mat[1+3*1]*mat[2+3*2]
 	+	mat[1+3*0]*mat[2+3*1]*mat[0+3*2]
@@ -166,13 +169,14 @@ double Matrix_Deter(double *mat)
 	-	mat[0+3*0]*mat[2+3*1]*mat[1+3*2]
 	;
 }
+#endif
 
-double Vector_Length(double *vec)
+static double Vector_Length(double *vec)
 {
 	return  sqrt(vec[0]*vec[0]+vec[1]*vec[1]+vec[2]*vec[2]);
 }
 
-void transform_plane(double *mat,Plane3D *in,Plane3D *out)
+static void transform_plane(double *mat,Plane3D *in,Plane3D *out)
 {
 	Matrix_times_Vector(mat,in->origin,out->origin);
 	Matrix_times_Vector(mat,in->xsize ,out->xsize );
@@ -207,7 +211,7 @@ Matrix3D	speed={
 	{0.0,0.0,1.0}
 };
 
-ggi_pixel inline SetColPat(int posx,int posy,struct texture *file)
+static ggi_pixel inline SetColPat(int posx,int posy,struct texture *file)
 {
 	ggi_color hlpmap;
 	ggi_pixel pixel;
@@ -229,11 +233,11 @@ ggi_pixel inline SetColPat(int posx,int posy,struct texture *file)
 /* Fourth try. Use scanline technique
  */
 #if 1
-void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file,int transp)
+static void doblit(int _x1,int _y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file,int transp)
 {
 	int miny,maxy,xx,patxadd,patyadd;
 #else
-void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double ystepy,struct texture *file,int transp)
+static void doblit(double _x1,double _y1,double xstepx,double xstepy,double ystepx,double ystepy,struct texture *file,int transp)
 {
 	double miny,maxy,xx,patxadd,patyadd;
 #endif
@@ -253,8 +257,8 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 	if (ystepy       >maxy) maxy=ystepy       ;
 	if (ystepy+xstepy>maxy) maxy=ystepy+xstepy;
 
-       	ggiSetGCForeground(vis, white);
-	for(y1+=miny;miny<=maxy;miny++,y1++)
+       	ggiSetGCForeground(vis, white_pix);
+	for(_y1+=miny;miny<=maxy;miny++,_y1++)
 	{
 		min.xpos= 1000000000;
 		max.xpos=-1000000000;
@@ -263,7 +267,7 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 				( 0>=miny && miny>=xstepy) ) ) {
 			hlp.patx=((int)((file->filex-1)*miny/xstepy))<<FP_SHIFT;
 			hlp.paty=FP_ZERO;
-			hlp.xpos=x1 + xstepx*miny/xstepy;
+			hlp.xpos=_x1 + xstepx*miny/xstepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
 		}
@@ -272,7 +276,7 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 				( 0>=miny && miny>=ystepy) ) ) {
 			hlp.patx=FP_ZERO;
 			hlp.paty=((int)((file->filey-1)*miny/ystepy))<<FP_SHIFT;
-			hlp.xpos=x1 + ystepx*miny/ystepy;
+			hlp.xpos=_x1 + ystepx*miny/ystepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
 		}
@@ -280,7 +284,7 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 				( 0>=miny-ystepy && miny-ystepy>=xstepy) ) ) {
 			hlp.patx=((int)((file->filex-1)*(miny-ystepy)/xstepy))<<FP_SHIFT;
 			hlp.paty=(file->filey-1)<<FP_SHIFT;
-			hlp.xpos=x1 + ystepx + xstepx*(miny-ystepy)/xstepy;
+			hlp.xpos=_x1 + ystepx + xstepx*(miny-ystepy)/xstepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
 		}
@@ -289,7 +293,7 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 				( 0>=miny-xstepy && miny-xstepy>=ystepy) ) ) {
 			hlp.patx=(file->filex-1)<<FP_SHIFT;
 			hlp.paty=((int)((file->filey-1)*(miny-xstepy)/ystepy))<<FP_SHIFT;
-			hlp.xpos=x1 + xstepx + ystepx*(miny-xstepy)/ystepy;
+			hlp.xpos=_x1 + xstepx + ystepx*(miny-xstepy)/ystepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
 		}
@@ -299,7 +303,7 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 
 		if (min.xpos==max.xpos) {
 			if ((pixel=SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file)) || !transp)
-				ggiPutPixel(vis,min.xpos,y1,pixel);
+				ggiPutPixel(vis,min.xpos,_y1,pixel);
 		} else {
 			patxadd=(max.patx-min.patx)/(xx=(max.xpos-min.xpos+1));
 			patyadd=(max.paty-min.paty)/xx;
@@ -311,13 +315,13 @@ void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double
 				if (xx<0) continue;
 				if (xx>vissizex) break;
 				if ((pixel=SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file))||!transp)
-					ggiPutPixel(vis,xx,y1,pixel);
+					ggiPutPixel(vis,xx,_y1,pixel);
 			}
 		}
 	}
 }
 
-void turn_add(int ax1,int ax2,double degree)
+static void turn_add(int ax1,int ax2,double degree)
 {
 	Matrix3D turnit;
 	memset(turnit,0,sizeof(turnit));
@@ -329,19 +333,19 @@ void turn_add(int ax1,int ax2,double degree)
 	Matrix_times_Matrix((double *)speed,(double *)turnit);
 }
 
-void scale(double fac)
+static void scale(double fac)
 {
 	int x;
 	for(x=0;x<9;x++) ((double *)speed)[x]*=fac;
 }
 
-void stop_speed(void)
+static void stop_speed(void)
 {
 	memset(speed,0,sizeof(speed));
 	speed[0][0]=speed[1][1]=speed[2][2]=1.0;
 }
 
-int align(int face)
+static int align(int face)
 {
 	double angle1,angle2,angle3;
 	static int major,x;
@@ -388,34 +392,34 @@ int align(int face)
 	return (fabs(angle1)+fabs(angle2)+fabs(angle3) <=1e-3);
 }
 
-void highlight_face(int active_face)
+static void highlight_face(int active_face)
 {
 	double upscale=1.10;
 
 
-	ggiDrawLine(vis,vissizex/2+upscale*(currcube[active_face].origin[0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]),
-			vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].xsize [0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].xsize [1])
+	ggiDrawLine(vis,(int)(vissizex/2+upscale*(currcube[active_face].origin[0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1])),
+			(int)(vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].xsize [0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].xsize [1]))
 	);
-	ggiDrawLine(vis,vissizex/2+upscale*(currcube[active_face].origin[0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]),
-			vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].ysize [0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].ysize [1])
+	ggiDrawLine(vis,(int)(vissizex/2+upscale*(currcube[active_face].origin[0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1])),
+			(int)(vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].ysize [0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].ysize [1]))
 	);
-	ggiDrawLine(vis,vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].ysize [0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].ysize [1]),
-			vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].xsize [0]+currcube[active_face].ysize [0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].xsize [1]+currcube[active_face].ysize [1])
+	ggiDrawLine(vis,(int)(vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].ysize [0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].ysize [1])),
+			(int)(vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].xsize [0]+currcube[active_face].ysize [0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].xsize [1]+currcube[active_face].ysize [1]))
 	);
-	ggiDrawLine(vis,vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].xsize [0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].xsize [1]),
-			vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].ysize [0]+currcube[active_face].xsize [0]),
-			vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].ysize [1]+currcube[active_face].xsize [1])
+	ggiDrawLine(vis,(int)(vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].xsize [0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].xsize [1])),
+			(int)(vissizex/2+upscale*(currcube[active_face].origin[0]+currcube[active_face].ysize [0]+currcube[active_face].xsize [0])),
+			(int)(vissizey/2+upscale*(currcube[active_face].origin[1]+currcube[active_face].ysize [1]+currcube[active_face].xsize [1]))
 	);
 }
 
-int spawn_bg(char *what)
+static int spawn_bg(char *what)
 {
 	int pid;
 
@@ -539,16 +543,16 @@ int main(int argc, char **argv)
 	}
 	
 	map.r= map.g= map.b= 0xFFFF;
-	white= ggiMapColor(vis, &map);
+	white_pix = ggiMapColor(vis, &map);
 	map.r= map.g= map.b= 0x0;
-	black= ggiMapColor(vis, &map);
+	black_pix = ggiMapColor(vis, &map);
 	map.g= map.b= 0x0; map.r= 0xFFFF;
-	red  = ggiMapColor(vis, &map);
+	red_pix  = ggiMapColor(vis, &map);
 
-	ggiSetGCForeground(vis, black);
+	ggiSetGCForeground(vis, black_pix);
 	ggiFillscreen(vis);
-	ggiSetGCForeground(vis, white);
-	ggiSetGCBackground(vis, black);
+	ggiSetGCForeground(vis, white_pix);
+	ggiSetGCBackground(vis, black_pix);
 	ggiPuts(vis,0,0,"Hold on - creating faces.");
 	ggiFlush(vis);
 
@@ -558,7 +562,7 @@ int main(int argc, char **argv)
 	for(x=0;x<6;x++)
 	{
 		char text[1024];
-		int memlen;
+		size_t memlen;
 
 		/* First check for arguments.
 		 */
@@ -617,10 +621,10 @@ int main(int argc, char **argv)
 	}
 
 	{
-		ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-		ggi_color white  = { 0xffff, 0xffff, 0xffff };
-		ggiSetGCForeground(memvis[0],ggiMapColor(memvis[0],&white));
-		ggiSetGCBackground(memvis[0],ggiMapColor(memvis[0],&black));
+		ggi_color black_col  = { 0x0000, 0x0000, 0x0000 };
+		ggi_color white_col  = { 0xffff, 0xffff, 0xffff };
+		ggiSetGCForeground(memvis[0],ggiMapColor(memvis[0],&white_col));
+		ggiSetGCBackground(memvis[0],ggiMapColor(memvis[0],&black_col));
 		ggiPuts(memvis[0],0,  0,"Keyboard:");
 		ggiPuts(memvis[0],0, 10,"#: Got to Cube control");
 		ggiPuts(memvis[0],0, 20,"Cursor,Home,End: Rotate");
@@ -677,17 +681,17 @@ int main(int argc, char **argv)
 		if (backfaces) {
 			for(x=0;x<6;x++) {
 				if (0.0>currcube[x].relfacing) {
-					doblit(	vissizex/2+currcube[x].origin[0],
-						vissizey/2+currcube[x].origin[1],
-						currcube[x].xsize [0],
-						currcube[x].xsize [1],
-						currcube[x].ysize [0],
-						currcube[x].ysize [1],
+					doblit(	(int)(vissizex/2+currcube[x].origin[0]),
+						(int)(vissizey/2+currcube[x].origin[1]),
+						(int)(currcube[x].xsize [0]),
+						(int)(currcube[x].xsize [1]),
+						(int)(currcube[x].ysize [0]),
+						(int)(currcube[x].ysize [1]),
 						&currcube[x].texture,
 						transparency
 						);
 					if (x==active_face) {
-						ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
+						ggiSetGCForeground(vis, blink ? black_pix : (is_escape ? red_pix : white_pix));
 						highlight_face(x);
 					}
 				}
@@ -695,7 +699,7 @@ int main(int argc, char **argv)
 		} else {
 			for(x=0;x<6;x++) {
 				if (0.0>currcube[x].relfacing && x==active_face) {
-					ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
+					ggiSetGCForeground(vis, blink ? black_pix : (is_escape ? red_pix : white_pix));
 					highlight_face(x);
 				}
 			}
@@ -705,17 +709,17 @@ int main(int argc, char **argv)
 		{
 			if (0.0<=currcube[x].relfacing)
 			{
-				doblit( vissizex/2+currcube[x].origin[0],
-					vissizey/2+currcube[x].origin[1],
-					currcube[x].xsize [0],
-					currcube[x].xsize [1],
-					currcube[x].ysize [0],
-					currcube[x].ysize [1],
+				doblit( (int)(vissizex/2+currcube[x].origin[0]),
+					(int)(vissizey/2+currcube[x].origin[1]),
+					(int)(currcube[x].xsize [0]),
+					(int)(currcube[x].xsize [1]),
+					(int)(currcube[x].ysize [0]),
+					(int)(currcube[x].ysize [1]),
 					&currcube[x].texture,
 					transparency
 					);
 				if (x==active_face) {
-					ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
+					ggiSetGCForeground(vis, blink ? black_pix : (is_escape ? red_pix : white_pix));
 					highlight_face(x);
 				}
 			}
@@ -850,7 +854,7 @@ int main(int argc, char **argv)
 		ggiFlush(vis);
 		frcnt++;
 		ggiSetWriteFrame(vis,frame=!frame);
-        	ggiSetGCForeground(vis, black);
+        	ggiSetGCForeground(vis, black_pix);
         	ggiFillscreen(vis);
 	}
 

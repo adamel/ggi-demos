@@ -1,7 +1,7 @@
 /*
 	test pattern generator
 	**********************
-	$Id: testpattern.c,v 1.2 1999/01/21 07:28:33 ajapted Exp $
+	$Id: testpattern.c,v 1.1.1.1 2001/08/15 06:23:14 cegger Exp $
 	(c) H. Niemann  1997,1998
 
  *   This software is placed in the public domain and can be used freely
@@ -36,7 +36,7 @@ ggi_visual_t vis;
 
 ggi_uint white, black, red, green, blue, yellow, magenta, cyan;  
 
-void usage(const char *prog)
+static void usage(const char *prog)
 {
 	fprintf(stderr,"Usage:  %s [timeout [mode]]\n"
 		"\ttimeout: wait <x> seconds;\n"
@@ -45,7 +45,7 @@ void usage(const char *prog)
 	exit(1);
 }
 
-void stripevert(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2, ggi_uint s)
+static void stripevert(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2, ggi_uint s)
 {
 	int x,xi;
 	assert(s>0);
@@ -55,11 +55,11 @@ void stripevert(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2, ggi_ui
 
 	ggiSetGCForeground(vis,col2);
 	for (x=x1; x<=x2;x+=s+s)
-		for (xi=0; xi<s;xi++)
+		for (xi=0; (ggi_uint)(xi) < s;xi++)
 			ggiDrawVLine(vis,x+xi,y1,y2-y1+1);
 }
 
-void setcolors(void)
+static void setcolors(void)
 {
 	/* just set the needed colour names */
 	ggi_color col;
@@ -97,7 +97,7 @@ void setcolors(void)
 	black=ggiMapColor(vis, &col);
 }
 
-int circle(ggi_visual_t vis,int xcenter,int ycenter,int radius)
+static int circle(ggi_visual_t _vis,int xcenter,int ycenter,int radius)
 {
         /* easiest implementation, not time-optimised on weird archs. */
         int x,y,od,md,sd;
@@ -107,14 +107,14 @@ int circle(ggi_visual_t vis,int xcenter,int ycenter,int radius)
 
         x=radius;y=md=0;
         while(x>=y) {
-          ggiDrawPixel(vis,xcenter-y,ycenter-x);
-          ggiDrawPixel(vis,xcenter+y,ycenter-x);
-          ggiDrawPixel(vis,xcenter+x,ycenter-y);
-          ggiDrawPixel(vis,xcenter-x,ycenter-y);
-          ggiDrawPixel(vis,xcenter-x,ycenter+y);
-          ggiDrawPixel(vis,xcenter+x,ycenter+y);
-          ggiDrawPixel(vis,xcenter+y,ycenter+x);
-          ggiDrawPixel(vis,xcenter-y,ycenter+x);
+          ggiDrawPixel(_vis,xcenter-y,ycenter-x);
+          ggiDrawPixel(_vis,xcenter+y,ycenter-x);
+          ggiDrawPixel(_vis,xcenter+x,ycenter-y);
+          ggiDrawPixel(_vis,xcenter-x,ycenter-y);
+          ggiDrawPixel(_vis,xcenter-x,ycenter+y);
+          ggiDrawPixel(_vis,xcenter+x,ycenter+y);
+          ggiDrawPixel(_vis,xcenter+y,ycenter+x);
+          ggiDrawPixel(_vis,xcenter-y,ycenter+x);
           od=md+y+y+1;sd=od-x-x-1;y++;md=od;
           if (abs(sd)<abs(od)) {x--;md=sd;}
         }
@@ -122,7 +122,7 @@ int circle(ggi_visual_t vis,int xcenter,int ycenter,int radius)
         return(0);
 }
 
-void testpattern(void)
+static void testpattern(void)
 {
 
 #define PARTSHOR 16
@@ -145,7 +145,7 @@ void testpattern(void)
 
 	int xleft;
 	int xright;
-	int reddish=2,bluish=3,greenish=4,grey=5;
+	ggi_pixel reddish=2,bluish=3,greenish=4,grey=5;
 	int x,c;
 
 	char s[255];

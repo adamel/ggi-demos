@@ -118,7 +118,8 @@ main(int argc, char *argv[])
 
 	for (y=0; y<ymax; y++) {
 		for (x=0; x<xmax/5; x++)
-			ggiPutPixel(vis,x,y,random()%colorsmax/*(x+y)&15*/);
+			ggiPutPixel(vis,x,y,
+				(ggi_pixel)(random()%colorsmax/*(x+y)&15*/));
 	}
 
 	for (y=0; y<ymax; y++) {

@@ -36,10 +36,10 @@ char name[1024];
 
 ggi_color aktregs[256];
 
-void delay(int bla)
+static void delay(int bla)
 { bla*=1000;while(bla--); }
 
-void fade_in(void)
+static void fade_in(void)
 { ggi_color hregs[256];
   int x,y,z;
   for(x=1024;x>=0;x--)
@@ -50,7 +50,7 @@ void fade_in(void)
    ggiSetPalette(vis,0,256,hregs);}
 }
 
-void fade_out(void)
+static void fade_out(void)
 { ggi_color hregs[256];
   int x,y,z;
   for(x=0;x<1024;x++)
@@ -61,26 +61,26 @@ void fade_out(void)
   ggiSetPalette(vis,0,256,hregs);}
 }
 
-void savepic(char *name)
+static void savepic(char *_name)
 { int h;
   void *scr;
-  if ((scr=malloc(xs*ys))==NULL) return;
+  if ((scr=malloc((size_t)(xs*ys)))==NULL) return;
   ggiGetBox(vis,0,0,xs,ys,scr);
-  h=open(name,O_CREAT|O_TRUNC|O_WRONLY,0644);
+  h=open(_name,O_CREAT|O_TRUNC|O_WRONLY,0644);
   write(h,&w,sizeof(w));
-  write(h,scr,xs*ys);
+  write(h,scr,(size_t)(xs*ys));
   free(scr);
   close(h);
 }
 
-int loadpic(char *name)
+static int loadpic(char *_name)
 { int h;
   void *scr;
-  if ((scr=malloc(xs*ys))==NULL) return 0;
-  if ((h=open(name,O_RDONLY))==-1) return 0;
+  if ((scr=malloc((size_t)(xs*ys)))==NULL) return 0;
+  if ((h=open(_name,O_RDONLY))==-1) return 0;
   read(h,&w,sizeof(w));
   fade_out();
-  read(h,scr,xs*ys);
+  read(h,scr,(size_t)(xs*ys));
   close(h);
   ggiPutBox(vis,0,0,xs,ys,scr);
   free(scr);
@@ -88,10 +88,10 @@ int loadpic(char *name)
   return(1);
 }
 
-int load3d(char *name,int deep)
+static int load3d(char *_name,int deep)
 { int h,x,y,z,v;
   unsigned char buffer;
-  if ((h=open(name,O_RDONLY))==-1) return(0);
+  if ((h=open(_name,O_RDONLY))==-1) return(0);
   read(h,&w,sizeof(w));
   fade_out();
   ggiSetPalette(vis,0,256,aktregs);
@@ -110,7 +110,7 @@ int load3d(char *name,int deep)
   return(1);
 }
 
-void animate(void)
+static void animate(void)
 { int x;
   ggi_color rem;
   rem=aktregs[1];
@@ -119,7 +119,7 @@ void animate(void)
   ggiSetPalette(vis,0,256,aktregs);
 }
 
-void Animate(void)
+static void Animate(void)
 { int x;
   ggi_color rem;
   rem=aktregs[255];
@@ -128,14 +128,15 @@ void Animate(void)
   ggiSetPalette(vis,0,256,aktregs);
 }
 
-void vline(int x,int col)
+static void vline(int x,int col)
 { char buffer[2048];
   int xx;
   ggiGetVLine(vis,x,0,ys,buffer);
   for(xx=0;xx<ys;xx++) buffer[xx]^=col;
   ggiPutVLine(vis,x,0,ys,buffer);
 }
-void hline(int y,int col)
+
+static void hline(int y,int col)
 { char buffer[2048];
   int xx;
   ggiGetHLine(vis,0,y,xs,buffer);
@@ -143,7 +144,7 @@ void hline(int y,int col)
   ggiPutHLine(vis,0,y,xs,buffer);
 }
 
-int directory(char *name)
+static int directory(char *_name)
 { DIR *dir;
   struct dirent *direntry;
   char hpnam[80];int x,ta;
@@ -176,14 +177,14 @@ int directory(char *name)
 	  case 3:
 	   return(0);
 	  case 13:
-	  case 10:strcpy(name,hpnam);return(1);}
+	  case 10:strcpy(_name,hpnam);return(1);}
      }
    if (ta==0) return(0);
    }
 return(0);
 }
 
-int waehle_aus(void)
+static int waehle_aus(void)
 {int x,y,z,l,mode;
  x=y=mode=0;l=1;
  do{ 
@@ -283,7 +284,7 @@ int main(int argc,char *argv[])
      { c=256;ax=ay=0.0;
        while(--c&&(qx=ax*ax)+(qy=ay*ay)<4)
        { ay=2.0*ax*ay+yy;ax=qx-qy+xx; }
-       ggiPutPixel(vis,x,y,c);
+       ggiPutPixel(vis,x,y,(ggi_pixel)(c));
  } } }
   do{
     switch(c=ggiGetc(vis))
