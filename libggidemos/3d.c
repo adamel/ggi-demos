@@ -59,8 +59,9 @@ struct texture {
 void usage(const char *prog)
 {
 	fprintf(stderr, "Usage:\n\n"
-		        "%s [program1] [program2] ...\n\n"
-			,prog);
+		        "%s [[-slavex,slavey] [program]]* \n\n"
+		        "Example: %s -320,200 nixterm -160,100 ./demo"
+			,prog,prog);
 	exit(1);
 }
 
@@ -204,236 +205,30 @@ Matrix3D	speed={
 	{0.0,0.0,1.0}
 };
 
-void SetColPat(int posx,int posy,struct texture *file)
+int SetColPat(int posx,int posy,struct texture *file)
 {
 	ggi_color hlpmap;
 	ggi_pixel pixel;
 	
-#if 1
+#if 0
 	ggiGetPixel(file->vis,posx,posy,&pixel);
 	ggiUnmapPixel(file->vis,pixel,&hlpmap);
 	ggiSetGCForeground(vis,ggiMapColor(vis, &hlpmap));
 #else
 	ggiGetPixel(file->vis,posx,posy,&pixel);
 	ggiSetGCForeground(vis,pixel);
+	return pixel;
 #endif
 }
 
-#if 0
-void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file)
-{
-	int maxx,hmx,maxy,xdx,xdy,ydx,ydy,x,y,cntx,cnty;
-	int majorx,majory,maxycopy;
-	int patx,paty,patcntx,patcnty;
+#define FP_SHIFT	(16)
+#define FP_ZERO		(0x00000000)
 
-	xdx= xstepx < 0 ? -1 : 1;
-	xdy= xstepy < 0 ? -1 : 1;
-	ydx= ystepx < 0 ? -1 : 1;
-	ydy= ystepy < 0 ? -1 : 1;
-	
-	xstepx=abs(xstepx);
-	xstepy=abs(xstepy);
-	ystepx=abs(ystepx);
-	ystepy=abs(ystepy);
-
-	majorx=0;if ( (maxx=xstepx) < xstepy ) {maxx=xstepy;majorx=1;}
-	majory=0;if ( (maxy=ystepx) < ystepy ) {maxy=ystepy;majory=1;}
-
-	maxycopy=maxy;
-	cntx= (xstepx-xstepy)/2;
-	cnty= (ystepx-ystepy)/2;
-	patcntx= (file->filex-maxx)/2;
-	patcnty= (file->filey-maxy)/2;
-	paty=0;
-//	printf("file->filex:%d,maxx:%d pc:%d\n",file->filex,maxx,patcntx);
-//	printf("file->filey:%d,maxy:%d pc:%d\n",file->filey,maxy,patcnty);
-
-	SetColPat(0,0,file);
-	while(maxycopy--) {
-
-		x=x1;y=y1;
-		hmx=maxx;
-		patx=0;
-
-		ggiDrawPixel(vis,x,y);
-
-		while(hmx--) {
-			if (cntx>0) {
-				cntx-=xstepy;
-				x+=xdx;
-				if (!majorx) {
-					patcntx+=file->filex;
-					while(patcntx>0) {
-						patx++;
-						patcntx-=maxx;
-						SetColPat(patx,paty,file);
-					}
-					ggiDrawPixel(vis,x,y);
-				} else hmx++;
-			} else {
-				cntx+=xstepx;
-				y+=xdy;
-				if (majorx) {
-					patcntx+=file->filex;
-					while(patcntx>0) {
-						patx++;
-						patcntx-=maxx;
-						SetColPat(patx,paty,file);
-					}
-					ggiDrawPixel(vis,x,y);
-				} else hmx++;
-			}
-		}
-		while(1) {
-			if (cnty>0) {
-				cnty-=ystepy;
-				x1+=ydx;
-				if (!majory)
-					break;
-			} else {
-				cnty+=ystepx;
-				y1+=ydy;
-				if (majory)
-					break;
-			}
-		}
-	
-		patcnty+=file->filey;
-		while(patcnty>0) {
-			paty++;
-			patcnty-=maxy;
-		}
-		if (maxycopy)
-			SetColPat(patx,paty,file);
-	}
-}
-#elif 0
-/* Second try. I use fixed point math now ... Hope it helps.
- */
-
-#define FIX_SHIFT 16
-#define FIX_ONE   0x00010000
-#define FIX_ZERO  0x00000000
-
-void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file)
-{
-	int maxx,maxy;
-	int maxx1;
-	int patx,paty;
-	int patcx,patcy;
-	int xx,yy;
-	
-	x1<<=FIX_SHIFT;	/* Make everything fixed. */
-	y1<<=FIX_SHIFT;
-	
-	patcx=patcy=FIX_ZERO;
-
-	if (abs(xstepx)<abs(xstepy)) {
-		maxx=abs(xstepy)*2;
-		xstepx=(xstepx<<FIX_SHIFT)/maxx;	/* Remainder */
-		xstepy=(xstepy<<FIX_SHIFT)/maxx;	/* Major axis */
-	} else {
-		maxx=abs(xstepx)*2;
-		if (maxx==0) return;
-		xstepy=(xstepy<<FIX_SHIFT)/maxx;	/* Remainder */
-		xstepx=(xstepx<<FIX_SHIFT)/maxx;	/* Major axis */
-	}
-
-	if (abs(ystepx)<abs(ystepy)) {
-		maxy=abs(ystepy)*2;
-		ystepx=(ystepx<<FIX_SHIFT)/maxy;	/* Remainder */
-		ystepy=(ystepy<<FIX_SHIFT)/maxy;	/* Major axis */
-	} else {
-		maxy=abs(ystepx);
-		if (maxy==0) return;
-		ystepy=(ystepy<<FIX_SHIFT)/maxy;	/* Remainder */
-		ystepx=(ystepx<<FIX_SHIFT)/maxy;	/* Major axis */
-	}
-
-	patx=(file->filex<<FIX_SHIFT)/maxx;
-	paty=(file->filey<<FIX_SHIFT)/maxy;
-
-	ggiSetGCForeground(vis, white);
-
-	while(maxy--) {
-
-		xx=x1;yy=y1;	/* Remember starting point for going down */
-		maxx1=maxx;
-		patcx=0;
-
-		while(maxx1--) {
-
-			xx+=xstepx;	/* Go right one coloum */
-			yy+=xstepy;
-			patcx+=patx;
-
-			SetColPat( (patcx>>FIX_SHIFT), (patcy>>FIX_SHIFT) ,file);
-			ggiDrawPixel( vis, (xx>>FIX_SHIFT), (yy>>FIX_SHIFT) );
-		}
-
-		x1+=ystepx;	/* Go down one row */
-		y1+=ystepy;
-		patcy+=paty;
-	}
-}
-#elif 0
-/* Third try. I now use the size of the texture
- */
-
-#define FIX_SHIFT 16
-#define FIX_ONE   0x00010000
-#define FIX_ZERO  0x00000000
-
-void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file)
-{
-	int maxx,maxy;
-	int maxx1;
-	int patcx,patcxx;
-	int xx,yy;
-	
-	x1<<=FIX_SHIFT;	/* Make everything fixed. */
-	y1<<=FIX_SHIFT;
-	
-	patcx=patcxx=FIX_ZERO;
-
-	maxx=file->filex;
-	xstepx=(xstepx<<FIX_SHIFT)/maxx;	/* Remainder */
-	xstepy=(xstepy<<FIX_SHIFT)/maxx;	/* Major axis */
-
-	maxy=file->filey;
-	ystepx=(ystepx<<FIX_SHIFT)/maxy;	/* Remainder */
-	ystepy=(ystepy<<FIX_SHIFT)/maxy;	/* Major axis */
-
-	ggiSetGCForeground(vis, white);
-
-	while(maxy--) {
-
-		xx=x1;yy=y1;	/* Remember starting point for going down */
-		maxx1=maxx;
-		patcx=patcxx;
-
-		while(maxx1--) {
-
-			xx+=xstepx;	/* Go right one coloum */
-			yy+=xstepy;
-			patcx++;
-
-			SetColPat( patcx ,file);	// FIXME !
-			ggiDrawPixel( vis, (xx>>FIX_SHIFT), (yy>>FIX_SHIFT) );
-		}
-
-		x1+=ystepx;	/* Go down one row */
-		y1+=ystepy;
-		patcxx+=file->filex;
-	}
-}
-#else
 /* Fourth try. Use scanline technique
  */
-
-void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file)
+void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file,int transp)
 {
-	int miny,maxy,xx;
+	int miny,maxy,xx,patxadd,patyadd;
 	
 	struct {
 		int xpos,patx,paty;
@@ -450,7 +245,7 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 	if (ystepy+xstepy>maxy) maxy=ystepy+xstepy;
 
        	ggiSetGCForeground(vis, white);
-	for(;miny<=maxy;miny++)
+	for(y1+=miny;miny<=maxy;miny++,y1++)
 	{
 		min.xpos= 1000000000;
 		max.xpos=-1000000000;
@@ -458,7 +253,7 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 		if (xstepy && ( ( 0<=miny && miny<=xstepy) ||
 				( 0>=miny && miny>=xstepy) ) ) {
 			hlp.patx=(file->filex-1)*miny/xstepy;
-			hlp.paty=0;
+			hlp.paty=FP_ZERO;
 			hlp.xpos=x1 + xstepx*miny/xstepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
@@ -466,7 +261,7 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 
 		if (ystepy && ( ( 0<=miny && miny<=ystepy) ||
 				( 0>=miny && miny>=ystepy) ) ) {
-			hlp.patx=0;
+			hlp.patx=FP_ZERO;
 			hlp.paty=(file->filey-1)*miny/ystepy;
 			hlp.xpos=x1 + ystepx*miny/ystepy;
 			if (hlp.xpos<min.xpos) min=hlp;
@@ -494,37 +289,24 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 		if (min.xpos>=vissizex) continue;
 
 		if (min.xpos==max.xpos) {
-			SetColPat(min.patx,min.paty,file);
-			ggiDrawPixel(vis,min.xpos,miny+y1);
-		} else
-#if 0
-		while(min.xpos<=max.xpos) {
-			SetColPat(min.patx,min.paty,file);
-			ggiDrawPixel(vis,min.xpos++,miny+y1);
+			if (SetColPat(min.patx,min.paty,file) || !transp)
+				ggiDrawPixel(vis,min.xpos,y1);
+		} else {
+			patxadd=((max.patx-min.patx)<<FP_SHIFT)/(xx=(max.xpos-min.xpos));
+			patyadd=((max.paty-min.paty)<<FP_SHIFT)/xx;
+			min.patx<<=FP_SHIFT;
+			min.paty<<=FP_SHIFT;
+			for(xx=min.xpos;xx<=max.xpos;xx++,
+						min.patx+=patxadd,
+						min.paty+=patyadd) {
+				if (xx<0) continue;
+				if (xx>vissizex) break;
+				if (SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file)||!transp)
+					ggiDrawPixel(vis,xx,y1);
+			}
 		}
-#else
-		for(xx=min.xpos;xx<=max.xpos;xx++) {
-			if (xx<0) continue;
-			if (xx>vissizex) break;
-			if (0>(min.patx*(max.xpos-xx)+max.patx*(xx-min.xpos))/(max.xpos-min.xpos) ||
-			    file->filex<(min.patx*(max.xpos-xx)+max.patx*(xx-min.xpos))/(max.xpos-min.xpos))
-				printf("patx error: 0 <= %d <= %d (%d,%d) x:%d-%d\n",
-				(min.patx*(max.xpos-xx)+max.patx*(xx-min.xpos))/(max.xpos-min.xpos),
-				file->filex,min.patx,max.patx,min.xpos,max.xpos);
-			if (0>(min.paty*(max.xpos-xx)+max.paty*(xx-min.xpos))/(max.xpos-min.xpos) ||
-			    file->filey<(min.paty*(max.xpos-xx)+max.paty*(xx-min.xpos))/(max.xpos-min.xpos))
-				printf("paty error: 0 <= %d <= %d (%d,%d) x:%d-%d\n",
-				(min.paty*(max.xpos-xx)+max.paty*(xx-min.xpos))/(max.xpos-min.xpos),
-				file->filey,min.paty,max.paty,min.xpos,max.xpos);
-			SetColPat((min.patx*(max.xpos-xx)+max.patx*(xx-min.xpos))/(max.xpos-min.xpos),
-				  (min.paty*(max.xpos-xx)+max.paty*(xx-min.xpos))/(max.xpos-min.xpos),
-				  file);
-			ggiDrawPixel(vis,xx,miny+y1);
-		}
-#endif
 	}
 }
-#endif
 
 void turn_add(int ax1,int ax2,double degree)
 {
@@ -680,7 +462,9 @@ int main(int argc, char **argv)
 	int doalign=0;		/* autoalignment in progress */
 	int backfaces=1;	/* show back faces */
 	int blink=0;		/* make the active frame blink */
+	int transparency=1;	/* make color 0 transparent */
 	int progarg=0;
+	int slavesizex,slavesizey;
 	
 	/* The mode we want. 2 frames for doublebuffering */
 	ggi_mode mode = { /* This will cause the default mode to be set */
@@ -758,6 +542,8 @@ int main(int argc, char **argv)
 	type=mode.graphtype;
 	vissizex=mode.visible.x;
 	vissizey=mode.visible.y;
+	slavesizex=mode.visible.x/2;
+	slavesizey=mode.visible.y/2;
 	depth=GT_DEPTH(mode.graphtype);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
@@ -793,13 +579,18 @@ int main(int argc, char **argv)
 			ggiPanic("Ouch - can't open the shmem target %d !",x);
 		}
 
+		if (progarg<argc && argv[progarg][0]=='-') {
+			/* We have an option */
+			sscanf(argv[progarg]+1,"%d,%d",&slavesizex,&slavesizey);
+			printf("Setsize: %d x %d\n",slavesizex,slavesizey);
+			progarg++;
+		}
 		submode[x]=mode;
 		submode[x].frames=1;
-		submode[x].visible.x=mode.visible.x/2;
-		submode[x].visible.y=mode.visible.y/2;
-		submode[x].virt.x   =mode.virt.x/2;
-		submode[x].virt.y   =mode.virt.y/2;
-		/* Fixme - add parms for virtual/visual sizes of sides */
+		submode[x].visible.x=slavesizex;
+		submode[x].visible.y=slavesizey;
+		submode[x].virt.x   =slavesizex;
+		submode[x].virt.y   =slavesizey;
 
 		err=ggiSetMode(memvis[x],&submode[x]);
 		
@@ -868,7 +659,8 @@ int main(int argc, char **argv)
 						currcube[x].xsize [1],
 						currcube[x].ysize [0],
 						currcube[x].ysize [1],
-						&currcube[x].texture
+						&currcube[x].texture,
+						transparency
 						);
 					if (x==active_face) {
 						ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
@@ -895,7 +687,8 @@ int main(int argc, char **argv)
 					currcube[x].xsize [1],
 					currcube[x].ysize [0],
 					currcube[x].ysize [1],
-					&currcube[x].texture
+					&currcube[x].texture,
+					transparency
 					);
 				if (x==active_face) {
 					ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
@@ -964,6 +757,10 @@ int main(int argc, char **argv)
 						case 'a':
 						case 'A': 
 							autoactive=!autoactive;
+							break;
+						case 't':
+						case 'T': 
+							transparency=!transparency;
 							break;
 						case '0':
 							autoactive=0;
