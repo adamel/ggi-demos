@@ -10,7 +10,7 @@ INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 
 lib_LTLIBRARIES = libspinmodule.la
 
-libspinmodule_la_LIBADD = -lggi
+libspinmodule_la_LIBADD = -lggi -lgg
 
 libspinmodule_la_SOURCES = spinmodule.c
 
@@ -30,7 +30,7 @@ polar_LDADD = -lggi
 rds_LDADD = -lggi
 shmdemo_LDADD = -lggi
 te_demo_LDADD = -lggi
-testpattern_LDADD = -lggi
+testpattern_LDADD = -lggi -lgg
 
 giidemo_LDADD = -lggi -lgii
 subdemo_LDADD = -lggi -lpthread -lgg

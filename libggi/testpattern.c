@@ -1,7 +1,7 @@
 /*
 	test pattern generator
 	**********************
-	$Id: testpattern.c,v 1.2 2003/09/21 15:32:29 cegger Exp $
+	$Id: testpattern.c,v 1.3 2003/09/28 08:07:08 cegger Exp $
 	(c) H. Niemann  1997,1998
 
  *   This software is placed in the public domain and can be used freely
@@ -400,7 +400,7 @@ int main(int argc, char **argv)
 	if (timeout <= 0) {
 		ggiGetc(vis);
 	} else {
-		sleep((unsigned int) timeout);
+		ggUSleep((unsigned int) timeout * 1000);
 	}
 
 
