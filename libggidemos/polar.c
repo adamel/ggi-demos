@@ -1,6 +1,6 @@
 /*
  * polar.c
- * $Id$
+ * $Id: polar.c,v 1.1 2000/10/15 18:43:16 steve Exp $
  *
  * by Steve Cheng (2000-10-15)
  *
@@ -37,11 +37,11 @@
 #endif
 
 /* Some parameters */
-double scale_x = 100.0;		/* pixels per unit */
-double scale_y = 100.0;
+double scale_x = 2.0;		/* pixels per unit */
+double scale_y = 2.0;
 
 double angle_start = 0;		/* lower bound for independent variable */
-double angle_stop = 8*2*M_PI;	/* upper bound for independent variable */
+double angle_stop = 16*2*M_PI;	/* upper bound for independent variable */
 double angle_step = +0.001;	/* independent variable increments */
 
 
@@ -138,15 +138,33 @@ void graph(void)
 
 	for(angle = angle_start; angle < angle_stop; angle += angle_step)
 	{
-		radius = cos(16 * angle); 
+		radius = cos(16 * angle);
 		
 		/* Other things you might want to try */
-		/* radius = 2/M_PI *angle; */
+		/* radius = angle/2/M_PI; */
+		/* radius = angle/2/M_PI - 4; */
 		/* radius = pow(angle, 2); */
 		/* radius = sqrt(angle); */
 		/* radius = pow(angle, -1); */
-		/* radius = 2/M_PI *angle - 4; */
+		/* radius = -pow(angle/2/M_PI,3) -8*pow(angle/2/M_PI,2) +0.5*angle/2/M_PI +40; */
 		/* radius = sqrt(8 * cos(2 * angle)); */
+		/* radius = exp(angle/2/M_PI); */
+		/* radius = 3 + 3*sin(angle); */
+		/* radius = 3 + 3*cos(angle); */
+		/* radius = 3 - 3*tan(angle); */
+		/* radius = cosh(angle); */
+		/* radius = pow(angle/2/M_PI,angle/2/M_PI); */
+		/* radius = log(angle); */
+		/* radius = erf(angle); */
+		/* radius = lgamma(angle); */
+		/* radius = tgamma(angle); */
+		/* radius = angle*asin(angle/2/M_PI - floor(angle/2/M_PI)); */
+		/* radius = angle*(angle/2/M_PI - floor(angle/2/M_PI)); */
+
+		/* Or even: */
+		/* radius = (double)random()/(double)RAND_MAX*100.0; */
+		/* radius = random()%100; */
+		/* radius = 10*angle*(double)random()/(double)RAND_MAX; */
 
 		/* Plot [angle,radius] */
 		x = ((radius*cos(angle)) * scale_x) + center_x;
