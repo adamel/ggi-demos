@@ -10,6 +10,7 @@ AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
 
 dnl Checks for programs.
+
 AC_PROG_AWK
 AC_PROG_CC
 AC_PROG_CPP
@@ -21,7 +22,6 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
-AC_LIBTOOL_DLOPEN
 AC_LIBTOOL_WIN32_DLL
 AM_PROG_LIBTOOL
 
@@ -40,13 +40,17 @@ dnl Support the --with-extra-libs and --with-extra-includes command line
 dnl options to 'configure'.
 GGI_EXTRA_PATHS
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
+
+GGI_CHECK_DLOPEN
+
+GGI_CHECKLIB([libggi demos])
 
 dnl Checks for libraries.
 dnl Replace `main' with a function in -lgg:
 AC_CHECK_LIB(gg, ggInit)
 dnl Replace `main' with a function in -lggi:
-AC_CHECK_LIB(ggi, ggiInit)
-dnl Replace `main' with a function in -lgii:
 AC_CHECK_LIB(gii, giiInit)
 dnl Replace `main' with a function in -lm:
 AC_CHECK_LIB(m, sin)
