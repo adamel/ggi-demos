@@ -14,6 +14,7 @@
 
 #include <stdlib.h>
 #include <ggi/ggi.h>
+#include <ggi/gg.h>
 
 #define __C_ASM_H		/* Workaround for retarded Digital Unix headers */
 #include <pthread.h>

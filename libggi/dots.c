@@ -14,7 +14,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
+
 #include <ggi/ggi.h>
+#include <ggi/gg.h>
+
 
 // DOTDENSITY - Number of particles to generate per frame
 int DOTDENSITY=10;

@@ -1,7 +1,7 @@
 /*
 	test pattern generator
 	**********************
-	$Id: testpattern.c,v 1.3 2003/09/28 08:07:08 cegger Exp $
+	$Id: testpattern.c,v 1.4 2004/02/29 13:43:16 cegger Exp $
 	(c) H. Niemann  1997,1998
 
  *   This software is placed in the public domain and can be used freely
@@ -30,7 +30,7 @@
 #include <assert.h>
 
 #include <ggi/ggi.h>
-
+#include <ggi/gg.h>
 
 ggi_visual_t vis;
 
