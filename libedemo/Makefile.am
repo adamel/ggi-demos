@@ -7,4 +7,4 @@ ggiconfdata_DATA = libedemo.conf
 
 DISTCLEANFILES = libedemo.conf
 
-EXTRA_DIST = autogen.sh
+EXTRA_DIST = autogen.sh checkversion.sh
