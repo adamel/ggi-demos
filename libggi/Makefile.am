@@ -22,4 +22,5 @@ libspinmodule_la_LDFLAGS = ${extra_libraries} -module		\
 spinmodule.so$(EXEEXT):
 	cp ./.libs/libspinmodule.so .
 
-EXTRA_DIST = 3d.6 ggibench.h autogen.sh checkversion.sh
+EXTRA_DIST = autogen.sh checkversion.sh genlibtool genlibtool.in \
+	3d.6 ggibench.h
