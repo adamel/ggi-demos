@@ -66,9 +66,7 @@ GGI_CHECK_STRING_FUNCS
 GGI_CC_CHECK4_OPTION([pedantic])
 GGI_CHECK_IMPLICIT_DECLARATIONS
 
-
-dnl Thread autodetection. Sets $THREADLIBS
-GGI_THREADLIBS
+GGI_DLLEXT
 
 GGI_CHECKLIB([libggi demos])
 
@@ -79,8 +77,6 @@ dnl Replace `main' with a function in -lggi:
 AC_CHECK_LIB(gii, giiInit)
 dnl Replace `main' with a function in -lm:
 AC_CHECK_LIB(m, sin)
-dnl Replace `main' with a function in -lpthread:
-AC_CHECK_LIB(pthread, main)
 
 dnl Checks for header files.
 AC_HEADER_DIRENT

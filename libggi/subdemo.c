@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: subdemo.c,v 1.7 2004/09/18 12:45:48 cegger Exp $
  * subdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *                        1997 by Jason McMullan jmcc@ggi-project.org
  *
@@ -29,10 +29,6 @@
  * See its allocation in main() for details.
  */
 ggi_visual_t root, vis, sub2, sub3;
-
-#include <dlfcn.h>
-#define __C_ASM_H		/* Workaround for retarded Digital Unix headers */
-#include <pthread.h>
 
 #if 0				/* Defined, but unused */
 /* In case we were called with wrong parameters, give an explanation.
@@ -153,11 +149,11 @@ int main(int argc, char **argv)
 
 	/* And that's the function we import from there.
 	 */
-	void *(*modulemain) (void *);
+	gg_task_callback_fn *modulemain;
 
 	/* Now for the two threads we will spawn:
 	 */
-	pthread_t newthread1, newthread2;
+	struct gg_task newthread1, newthread2;
 
 
 	/* Set up the random number generator. */
@@ -166,13 +162,11 @@ int main(int argc, char **argv)
 	/* Open the module silently fail if missing.
 	 */
 	modulemain = NULL;
-#ifndef RTLD_NOW
-#define RTLD_NOW RTLD_LAZY
-#endif
-	spinner_dlhand = ggLoadModule("./libspinmodule.so", RTLD_NOW);
+	spinner_dlhand = ggLoadModule("./libspinmodule.so", 0);
 	if (spinner_dlhand) {
 		modulemain =
-		    ggGetSymbolAddress(spinner_dlhand, "module_main");
+			ggGetSymbolAddress(spinner_dlhand,
+					"module_main");
 	} else {
 		modulemain = NULL;
 	}
@@ -388,8 +382,17 @@ int main(int argc, char **argv)
 	 */
 
 	if (modulemain) {
-		pthread_create(&newthread1, NULL, modulemain, sub2);
-		pthread_create(&newthread2, NULL, modulemain, sub3);
+		newthread1.cb = modulemain;
+		newthread1.hook = sub2;
+		newthread1.ncalls = 0;
+		newthread1.pticks = GG_SCHED_USECS2TICKS(1);
+		ggAddTask(&newthread1);
+
+		newthread2.cb = modulemain;
+		newthread2.hook = sub3;
+		newthread2.ncalls = 0;
+		newthread2.pticks = GG_SCHED_USECS2TICKS(1);
+		ggAddTask(&newthread2);
 	}
 
 
@@ -727,7 +730,7 @@ int main(int argc, char **argv)
 	/* We will now cancel one thread, to see if that works.
 	 */
 	if (modulemain) {
-		pthread_cancel(newthread2);
+		newthread2.ncalls = 1;
 	}
 
 	ggiFlush(vis);
@@ -857,9 +860,9 @@ int main(int argc, char **argv)
 	/* Cancel second thread. We want to give up the dl.
 	 */
 	if (modulemain) {
-		pthread_cancel(newthread1);
-		pthread_join(newthread1, NULL);
-		pthread_join(newthread2, NULL);
+		newthread1.ncalls = 1;
+		ggDelTask(&newthread1);
+		ggDelTask(&newthread2);
 	}
 
 	if (spinner_dlhand)

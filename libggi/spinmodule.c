@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: spinmodule.c,v 1.6 2004/09/18 12:45:48 cegger Exp $
  * spinmodule.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a
@@ -16,15 +16,13 @@
 #include <ggi/ggi.h>
 #include <ggi/gg.h>
 
-#define __C_ASM_H		/* Workaround for retarded Digital Unix headers */
-#include <pthread.h>
 
+int module_main(struct gg_task *task);
 
-void *module_main(ggi_visual_t myvis);
-
-void *module_main(ggi_visual_t myvis)
+int module_main(struct gg_task *task)
 {
 	int x, y, dx, dy, c, cnt;
+	ggi_visual_t myvis = (ggi_visual_t)task->hook;
 
 	ggi_mode mode;
 	int xmax, ymax;
@@ -73,7 +71,9 @@ void *module_main(ggi_visual_t myvis)
 			dx = 1;
 		if (y < 1)
 			dy = 1;
-		pthread_testcancel();
+
+		task->ncalls = 1;	/* The equivalent to pthread_testcancel() ? */
 	} while (cnt--);
-	return NULL;
+
+	return 0;
 }
