@@ -1,7 +1,7 @@
-
-PGFLAGS=#-pg
-CFLAGS=-Wall -O2 -pedantic $(PGFLAGS) -D_REENTRANT
-LDFLAGS=-lggi -lm $(PGFLAGS)
+CC = gcc
+PGFLAGS = #-pg
+CFLAGS = -Wall -O2 -pedantic $(INCLUDES) $(PGFLAGS) -D_REENTRANT
+LDFLAGS = $(LIBS) -lggi -lm $(PGFLAGS)
 
 all:	3d alpha_ggis subdemo spinmodule.so dots
 
@@ -13,5 +13,5 @@ subdemo:	subdemo.o
 	$(CC) -o subdemo subdemo.o $(LDFLAGS) -lpthread 
 
 spinmodule.so:	spinmodule.c
-	gcc -rdynamic -fPIC -shared -Wl,-export-dynamic -o spinmodule.so spinmodule.c
+	gcc $(CFLAGS) -fPIC -shared -o spinmodule.so spinmodule.c
 
