@@ -23,17 +23,15 @@
  */
 #include <ggi/ggi.h>
 
-/* We want to draw circles, but not use LibGGI2D.
- */
-#include "mycircle.inc"
-
 /* We are (not:-) running on a single primary visual which is made accessible
  * globally so subroutines like "waitabit" can access it.
  * See its allocation in main() for details.
  */
 ggi_visual_t root,vis,sub2,sub3;
 
-
+#include <dlfcn.h>
+#include <pthread.h>
+       
 /* In case we were called with wrong parameters, give an explanation.
  */
 void usage(const char *prog)
@@ -54,7 +52,7 @@ void waitabit(void)
 	 */
 	ggiFlush(vis);
 
-#if 0	/* activate this to test waiting for max times. 
+#if 1	/* activate this to test waiting for max times. 
 	 * It will cause the wait to not block indefinitely but only for
 	 * 5 seconds. However it will loose the 'q' functionality.
          */
@@ -128,87 +126,19 @@ int main(int argc,char **argv)
 
 	int textmode=0;			/* Flag to indicate we want a textmode. */
 
-
-	/* Get the arguments from the command line. 
-	 * Set defaults for optional arguments.
+	/* This is a struct containing visual and virtual screen size as
+	 * well as the bpp/textmode information 
 	 */
-	if (argc==1)
-		depth=GGI_AUTO;		/* No depth give. Let the driver select. */
-	else {
-		if ((argv[1][0] | 0x20)=='t') {
-			textmode=1;		/* a 't' before the depth indicates we */
-			depth=atoi(argv[1]+1);	/* want a textmode */
-		} else
-			depth=atoi(argv[1]);	/* Read in the depth. */
-		argc--;
-		argv++;
-	}
 
-	if (argc==1) {			/* No size given. Let the driver select. */
-		sx=GGI_AUTO;
-		sy=GGI_AUTO;
-		vx=sx;
-		vy=sy;
-	} else if (argc==3) {		/* Size given - read it. */
-		sx=atoi(argv[1]);
-		sy=atoi(argv[2]);
-		vx=sx;
-		vy=sy;
-	} else if (argc==5) {		/* Size and virtual size given. Read them. */
-		sx=atoi(argv[1]);
-		sy=atoi(argv[2]);
-		vx=atoi(argv[3]);
-		vy=atoi(argv[4]);
-	} else {
-		usage(prog);		/* This is not an allowed call format. */
-		return 1;		/* Tell the user how to call and fail. */
-	}
+	ggi_mode mode = { /* This will cause the default mode to be set */
+		1,                      /* 1 frame [???] */
+		{GGI_AUTO,GGI_AUTO},    /* Default size */
+		{GGI_AUTO,GGI_AUTO},    /* Virtual */
+		{0,0},                  /* size in mm don't care */
+		GT_AUTO,               /* Mode */
+		{GGI_AUTO,GGI_AUTO}     /* Font size */
+	};
 
-	/* sx,sy,vx,vy now hold the requested visible 
-	 * and virtual size of the screen.
-	 */
-	printf("Asking for mode (%dx%d [%dx%d] %c%dbpp)\n",
-		sx,sy,vx,vy,textmode ? 'T' : ' ',depth);
-
-	/* Now find the right GGI graphics type.
-	 * for this we have to map the "depth" to the right GT_* enum value.
-	 */
-	if (textmode==1) {	/* In case we are requesting a textmode, there are */
-		if (depth==16) {	/* two possibilities : */
-			type=GT_TEXT16;	/* VGA style */
-		} else if (depth==32) {
-			type=GT_TEXT32;	/* four byte wide extended mode. */
-		} else {
-			 fprintf(stderr,"%s: Invalid textmode depth!\n\n",prog);
-			 usage(prog);
-			 return 1;
-		}
-	} else {
-	   switch (depth) {	/* Else we want a graphics mode. */
-		case GGI_AUTO:	/* Note this is "-1". */
-			type=GGI_AUTO;	/* Let the driver select. */
-			break;
-		case 1:
-			type=GT_1BIT;	/* Each case now maps a depth to the right enum */
-			break;
-		case 4: type=GT_4BIT;
-			break;
-		case 8:	type=GT_8BIT;
-			break;
-		case 15: type=GT_15BIT;
-			 break;
-		case 16: type=GT_16BIT;
-			 break;
-		case 24: type=GT_24BIT;
-			 break;
-		case 32: type=GT_32BIT;
-			 break;
-		default:
-			 fprintf(stderr,"%s: Invalid depth!\n\n",prog);
-			 usage(prog);
-			 return 1;
-	   }
-	}
 
 	/* Set up the random number generator. */
 	srandom(time(NULL));
@@ -233,53 +163,77 @@ int main(int argc,char **argv)
 		exit(1);
 	}
 
-	/* Set up the text or graphics mode as requested */
-	if (textmode) 
-		err=ggiSetTextMode(vis,sx,sy,vx,vy,GGI_AUTO,GGI_AUTO,type);
-	else
-		/* Set up a graphics screen, sx*sy visible, 
-		 * vx*vy virtual, mode type 
+	if (argc > 1) { /* A mode-string was given - so we parse it */
+		if (ggiParseMode(argv[1], &mode) != 0) {
+			/* Error parsing mode */
+			fprintf(stderr,
+				"Error parsing mode: %s\n"
+				"Valid modes are:\n"
+"  X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames (T) [bpp] + XOFF + YOFF\n"
+"  X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames [graphtype] + XOFF + YOFF\n\n"
+"  Everything (!) can be omitted, all ommitted values default to GGI_AUTO,\n"
+"  with the exception of a textmode with unspecified size which defaults\n"
+"  to TEXT16.\n  Whitespace is ignored.\n"
+				, *argv);
+			exit(1);
+		}
+		/* mode now holds the requested visible 
+		 * and virtual size of the screen.
 		 */
-		err=ggiSetGraphMode(vis,sx,sy,vx,vy,type);
-
-
-	/* Now we read back the set mode, as it might have been autoselected.
-	 */
-
-	{ ggi_mode mode;
-	  ggiGetMode(vis,&mode);
-	  vx=mode.virt.x;   vy=mode.virt.y;
-	  sx=mode.visible.x;sy=mode.visible.y;
-	  switch (mode.graphtype) {
-		case GT_1BIT:
-			depth=1;break;
-		case GT_4BIT:
-			depth=4;break;
-		case GT_8BIT:
-			depth=8;break;
-		case GT_15BIT:
-			depth=15;break;
-		case GT_16BIT:
-			depth=16;break;
-		case GT_24BIT:
-			depth=24;break;
-		case GT_32BIT:
-			depth=32;break;
-		default:
-			break;
-	   }
 	}
-	printf("Got mode (%dx%d [%dx%d])\n",
-		sx,sy,vx,vy);
 
-	/* Check if there were errors. Almost all LibGGI functions return 0 on success
-	 * and an error code otherwise. No messing with errno, as this is not thread-
-	 * friendly. The functions that are supposed to return a pointer normally return
-	 * NULL on error.
+	/* that's what we try. See what we get ... */
+	fprintf(stderr,"Trying mode ");
+	ggiFPrintMode(stderr,&mode);
+	fprintf(stderr,"\n");
+
+	/* Is the mode possible ? If not, a better one will be
+	 * suggested. 
 	 */
+
+	ggiCheckMode(vis,&mode);
+
+	fprintf(stderr,"Suggested mode ");
+	ggiFPrintMode(stderr,&mode);
+	fprintf(stderr,"\n");
+
+	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
+	
+	/* Check if there were errors. Almost all LibGGI functions
+	 * return 0 on success and an error code otherwise. No messing
+	 * with errno, as this is not thread- friendly. The functions
+	 * that are supposed to return a pointer normally return NULL on
+	 * error.
+	 */
+
 	if (err) {
 		fprintf(stderr,"Can't set mode\n");
+		ggiClose(vis);
+		ggiExit();
 		return 2;
+	}
+
+
+	/* Now we read back the set mode, as it might have been
+	 * autoselected or changed.
+	 */
+
+	type=mode.graphtype;
+	vx=mode.virt.x;    vy=mode.virt.y;
+	sx=mode.visible.x; sy=mode.visible.y;
+	depth=GT_DEPTH(mode.graphtype);
+
+	/* Set a colorful palette for the tests.
+	   Please note that GGI always uses 16 bit color components,
+	   so stretch the values accordingly when porting from DOS 
+	   or other libs that make assumptions about palette size.
+
+	   On some fixed-palette modes the ggiSetColorfulPalette()
+	   call will fail.  We silently ignore that.
+	 */
+	 
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		ggiSetColorfulPalette(vis);
 	}
 	
 	/* Find the color "white".
@@ -338,7 +292,7 @@ int main(int argc,char **argv)
 	 * See the comments at waitabit() for details. Do not just do things like
 	 * if (ggiGetc=='y') yes();.
 	 */
-	ggiGetc(vis);
+	ggiGetc(root);
 
 
 	/* Now for the first test. Put some text at random places. 
@@ -375,7 +329,7 @@ int main(int argc,char **argv)
 		/* If the user hits a key abort this demo. The key will be available
 		 * for fetching with ggiGetc() what will happen in waitabit().
 		 */
-		if (ggiKbhit(vis)) break;
+		if (ggiKbhit(root)) break;
 	}
 
 waitabit();
@@ -641,6 +595,24 @@ waitabit();
 		
 waitabit();
 
+	{
+		void *bla;
+		pthread_t newthread1,newthread2;
+		void *(*modulemain)(void *vis);
+		bla=dlopen("./spinmodule.so",RTLD_NOW);
+		printf("hand=%p\n",bla);
+		modulemain=dlsym(bla,"module_main");
+		printf("modulemain=%p\n",modulemain);
+		printf("first start o.k.\n");
+		pthread_create(&newthread1, NULL, modulemain, sub2);
+		printf("thread spawned.\n");
+		pthread_create(&newthread2, NULL, modulemain, sub3);
+		printf("thread spawned.\n");
+
+//		dlclose(bla);
+		ggiGetc(root);
+	}
+
 	/* The usual "draw random sized box" test */
 	ggiSetGCForeground(vis,0);
 	ggiFillscreen(vis);
@@ -680,7 +652,7 @@ waitabit();
 
 	for (i=0;i<64;i++) {	
 		ggiSetGCForeground(vis,pack[i]);
-		myDrawCircle(vis,100,100,i);
+		ggiDrawBox(vis,100-i,100-i,100+i,100+i);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -693,7 +665,7 @@ waitabit();
 		x=random()%(vx-r);
 		y=random()%(vy-r);
 		ggiSetGCForeground(vis,i);
-		myDrawCircle(vis,x,y,r);
+		ggiDrawBox(vis,x-r,y-r,x+r,y+r);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -717,7 +689,7 @@ waitabit();
 		x=random()%(vx-r);
 		y=random()%(vy-r);
 		ggiSetGCForeground(vis,i);
-		myDrawCircle(vis,x,y,r);
+		ggiDrawBox(vis,x-r,y-r,x+r,y+r);
 
 		/* This will only _force_ an update every 1024 circles.
 		 */
