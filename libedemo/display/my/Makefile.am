@@ -3,7 +3,7 @@ my_edemo_la_LIBADD = $(top_builddir)/edemo/libedemo.la
 my_edemo_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 	-export-symbols $(srcdir)/EXPSYMS
 
-sublib_LTLIBRARIES = my-edemo.la
+sublib_LTLIBRARIES = my_edemo.la
 
 my_edemo_la_SOURCES = init.c
 
