@@ -1,6 +1,6 @@
 /*
- * subdemo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
- *                 1997 Jason McMullan jmcc@ggi-project.org
+ * subdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
+ *                        1997 by Jason McMullan jmcc@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a
  * reference programming example.

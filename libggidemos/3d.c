@@ -1,5 +1,5 @@
 /*
- * cubedemo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ * cubedemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is just a pretty cool demo which runs up to 6 other GGI programs
  * on the sides of a spinning 3D cube.

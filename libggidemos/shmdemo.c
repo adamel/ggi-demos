@@ -1,5 +1,5 @@
 /*
- * shmdemo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ * shmdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a 
  * reference programming example.
