@@ -232,7 +232,31 @@ int main(int argc, char **argv)
 			col.r = xi; col.g = yi; col.b = blue;
 			break;
 		}
-			
+
+if (0)
+{
+	int intens, rr, gg, bb;
+
+	rr = col.r; gg = col.g; bb = col.b;
+
+	intens = MAX(rr, MAX(gg, bb));
+
+	if (intens < 0x100) {
+		col.r = col.g = col.b = 0;
+		goto endbit;
+	}
+
+	rr = rr * 255 / intens;
+	gg = gg * 255 / intens;
+	bb = bb * 255 / intens;
+
+	col.r = rr << 8;
+	col.g = gg << 8;
+	col.b = bb << 8;
+
+	endbit:
+}
+
 		ggiPutPixel(vis, x, y, ggiMapColor(vis, &col));
 
 		if ((x == 0) && ((y % 8) == 0)) {
