@@ -169,7 +169,12 @@ int directory(char *name)
 	vline(x1,64);hline(y1,96);vline(x2,64);hline(y2,96);
 
 	switch(ta)
-	 {case 27:return(0);
+	 {case 'q':
+	  case 'Q':
+	  case 27:
+	  case 26:
+	  case 3:
+	   return(0);
 	  case 13:
 	  case 10:strcpy(name,hpnam);return(1);}
      }
@@ -215,7 +220,7 @@ int waehle_aus(void)
 			   vline(x_2,64);hline(y_2,64);break;
 		   }
    }
- }while(z!=27);
+ }while(z!=27 && z!=26 && z!=3 && z!='q' && z!='Q');
  return(mode);
 }
 
@@ -300,7 +305,7 @@ int main(int argc,char *argv[])
 	      xx=w.x1;yy=w.y1;w.x1=xx+x_1*dx;w.x2=xx+(x_2+1.0)*dx;
 	      w.y1=yy+y_1*dy;w.y2=yy+(y_2+1.0)*dy;
 	      goto calc_it;
-  } }while(c!=27);
+  } }while(c!=27 && c!=26 && c!=3 && c!='q' && c!='Q');
  ggiClose(vis);
  ggiExit();
  return(0);
