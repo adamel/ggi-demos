@@ -169,7 +169,7 @@ int main(int argc, char **argv)
 #ifndef RTLD_NOW
 #define RTLD_NOW RTLD_LAZY
 #endif
-	spinner_dlhand = ggLoadModule("./spinmodule.so", RTLD_NOW);
+	spinner_dlhand = ggLoadModule("./libspinmodule.so", RTLD_NOW);
 	if (spinner_dlhand) {
 		modulemain =
 		    ggGetSymbolAddress(spinner_dlhand, "module_main");
