@@ -1,0 +1,10 @@
+grafmode 640 400 640 400
+wait 3000
+loadgifvis linux2.gif 0 0
+copy 0 0 160 100   0 100 plain 0
+copy 0 0 160 100   0 200 down  1
+copy 0 0 160 100   0 300 up 1
+copy 0 0 160 400  80   0 right 1
+copy 0 0 160 400 480   0 mosaic 1
+copy 0 0 160 400 160   0 expand 1
+copy 0 0 160 400 320   0 blend 1

@@ -1,0 +1,40 @@
+#!./titler
+grafmode 640 480 640 960
+wait 1000
+loadgifvis /dos/e/gifs/sonst/affe.gif 100 100
+copy   100 100 320 200  80  80 plain
+copy   080 080 320 200  61  60 down   1
+copy   060 060 320 200 120 120 up     1
+copy   120 120 320 200 150 100 left   1
+copy   150 100 320 200 050 130 right  1
+copy   050 130 320 200 060 080 expand 1
+copy   060 080 320 200 160 180 mosaic 1
+copy   160 180 320 200 260 300 blend  1
+pathto 260 300 320 200 200 200        0
+wait 3000
+loadgifcon /dos/e/gifs/sonst/legend.gif 0 400
+wait 3000
+copy 0 400 640 400 0  0 blend 5
+copy 0 400 640 400 0 10 expand 0
+copy 0  10 640 400 0 20 mosaic 0
+glidepos 0   0 0 300 2
+glidepos 0 300 0   0 1
+wait 1000
+grafmode 640 400 640 800
+#fade2col 255 0 0 0
+loadgifvis /dos/e/gifs/sonst/tvmaus.gif 0 0
+#fade3col 255 0 0 10
+#fade2col 0 255 0 10
+wait 6000
+key
+loadgifvis /dos/e/gifs/sonst/froggy.gif 0 0
+#fade3col 0 0 255 10
+showpal
+glidepos   0   0 320   0 2
+glidepos 320   0 320 200 2
+glidepos 320 200   0 200 1
+glidepos   0 200   0   0 1
+loadgifvis /dos/c/film/honkprd.gif 0 0
+wait 2000
+key
+textmode

@@ -1,0 +1,38 @@
+#!./titler
+grafmode 200 74 200 74
+loadgifvis linux.gif 0 0
+copy   100 100 120 100  80  80 plain
+copy   080 080 120 100  60  60 down   10
+copy   060 060 120 100 120  20 up     10
+copy   120  20 120 100 150 100 left   10
+copy   150 100 120 100 050  40 right  10
+copy   050  40 120 100 060 080 expand 10
+copy   060 080 120 100 160 080 mosaic 10
+copy   160  80 120 100  60  30 blend  10
+pathto  60  30 120 100   0   0        10
+wait 3000
+loadgifcon linux2.gif 0 0
+wait 3000
+copy 0   0 100 100 100  100 blend 5
+copy 0   0 100 100   0  100 expand 0
+copy 0   0 100 100 100    0 mosaic 0
+glidepos 0   0 0 300 2
+glidepos 0 300 0   0 1
+wait 1000
+# grafmode 320 200
+fade2col 255 0 0 0
+loadgif linux.gif 0 0
+fade3col 255 0 0 10
+fade2col 0 255 0 10
+wait 3000
+loadgif linux2.gif 0 0
+fade3col 0 0 255 10
+showpal
+glidepos   0   0 320   0 2
+glidepos 320   0 320 200 2
+glidepos 320 200   0 200 1
+glidepos   0 200   0   0 1
+loadgifvis linux.gif 0 0
+wait 2000
+KEY
+textmode

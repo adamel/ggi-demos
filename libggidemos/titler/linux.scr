@@ -1,0 +1,6 @@
+#!./titler
+grafmode 320 200 320 200
+loadgifvis linux.gif 0 0
+key
+wait 10000
+
