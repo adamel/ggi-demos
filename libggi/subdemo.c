@@ -161,6 +161,9 @@ int main(int argc,char **argv)
 	/* Open the module silently fail if missing.
 	 */
 	modulemain=NULL;
+#ifndef RTLD_NOW
+#define RTLD_NOW RTLD_LAZY
+#endif
 	spinner_dlhand=dlopen("./spinmodule.so",RTLD_NOW);
 	if (spinner_dlhand)
 		modulemain=dlsym(spinner_dlhand,"module_main");
