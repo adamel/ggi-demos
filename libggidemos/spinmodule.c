@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <ggi/ggi.h>
 
+#define __C_ASM_H /* Workaround for retarded Digital Unix headers */
 #include <pthread.h>
 
 void *module_main(ggi_visual_t *myvis)
