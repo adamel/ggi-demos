@@ -4,7 +4,7 @@
 # Created: 1993-05-16
 # Public domain
 
-# $Id: mkinstalldirs,v 1.1 1999/06/21 22:50:17 marcus Exp $
+# $Id: mkinstalldirs,v 1.2 1999/10/20 04:08:11 ajapted Exp $
 
 errstatus=0
 

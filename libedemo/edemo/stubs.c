@@ -18,7 +18,7 @@
 ******************************************************************************
 */
 
-#include "edemo_int.h"
+#include <ggi/internal/edemo.h>
 
 
 int edemoFunction1(ggi_visual_t vis, int arg1)
@@ -27,7 +27,7 @@ int edemoFunction1(ggi_visual_t vis, int arg1)
 	       vis, arg1);
 
 	return LIBGGI_EDEMOEXT(vis)->function1(vis, arg1);
-}
+}	/* edemoFunction1 */
 
 
 int edemoFunction2(ggi_visual_t vis, int arg1, int arg2)
@@ -36,4 +36,4 @@ int edemoFunction2(ggi_visual_t vis, int arg1, int arg2)
 	       vis, arg1, arg2);
 
 	return LIBGGI_EDEMOEXT(vis)->function2(vis, arg1, arg2);
-}
+}	/* edemoFunction2 */

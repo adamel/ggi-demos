@@ -35,7 +35,7 @@ int EDEMO_X_function1(ggi_visual_t vis, int arg1)
 	printf("LibEDEMO: EDEMO_X_function1(%p, %d) called\n", vis, arg1);
 
 	return 0;
-}
+}	/* EDEMO_X_function1 */
 
 
 int EDEMO_X_function2(ggi_visual_t vis, int arg1, int arg2)
@@ -44,4 +44,4 @@ int EDEMO_X_function2(ggi_visual_t vis, int arg1, int arg2)
 	       vis, arg1, arg2);
 
 	return 0;
-}
+}	/* EDEMO_X_function2 */

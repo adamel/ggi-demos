@@ -22,11 +22,23 @@
 #include <stdlib.h>
 
 #include <ggi/ggi.h>
-/* Real applications should use #include <ggi/edemo.h> instead! */
-#include "edemo.h"
+#include <ggi/edemo.h>
+
+
+static int do_demo(ggi_visual_t vis)
+{
+	/* Try the API functions */
+	edemoFunction1(vis, 42);
+	edemoFunction2(vis, 17, 4711);
+
+	return 0;
+}	/* do_demo */
+
+
 
 int main(void)
 {
+	int rc;
 	ggi_visual_t vis;
 
 	/* Initialize LibGGI */
@@ -58,9 +70,8 @@ int main(void)
 		ggiPanic("Unable to attach EDEMO extension to visual\n");
 	}
 
-	/* Try the API functions */
-	edemoFunction1(vis, 42);
-	edemoFunction2(vis, 17, 4711);
+	/* Do demo */
+	rc = do_demo(vis);
 	
 	/* Detach extension from visual */
 	edemoDetach(vis);
@@ -75,4 +86,4 @@ int main(void)
 	ggiExit();
 
 	return 0;
-}
+}	/* main */

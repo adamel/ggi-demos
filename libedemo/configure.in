@@ -1,9 +1,9 @@
-dnl $Id: configure.in,v 1.3 2000/05/31 21:24:06 marcus Exp $
+dnl $Id: configure.in,v 1.4 2000/10/28 16:31:42 marcus Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
 
-AC_INIT(edemo/edemo.h)
+AC_INIT(include/ggi/edemo.h)
 
 dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libedemo,1.0,-)
@@ -205,6 +205,9 @@ AM_CONFIG_HEADER(config.h)
 
 AC_OUTPUT(
 Makefile
+include/Makefile
+include/ggi/Makefile
+include/ggi/internal/Makefile
 edemo/Makefile
 display/Makefile
 display/X/Makefile

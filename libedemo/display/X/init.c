@@ -33,9 +33,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_EDEMOEXT(vis)->function1 = EDEMO_X_function1;
 	LIBGGI_EDEMOEXT(vis)->function2 = EDEMO_X_function2;
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
 	return 0;
-}
+}	/* GGIopen */
 
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
@@ -48,7 +48,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	XEDEMO_PRIV(vis) = NULL;
 
 	return 0;
-}
+}	/* GGIclose */
+
 
 int EDEMOdl_X_edemo(int func, void **funcptr)
 {
@@ -64,10 +65,11 @@ int EDEMOdl_X_edemo(int func, void **funcptr)
 		return 0;
 	default:
 		*funcptr = NULL;
-	}
+	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}
+}	/* EDEMOdl_X_edemo */
+
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>

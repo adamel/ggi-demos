@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = 1.4
 AUTOMAKE_OPTIONS = foreign
 
-SUBDIRS = edemo display demos doc m4
+SUBDIRS = edemo include display demos doc m4
 
 ggiconfdatadir = @ggi_confdir@
 ggiconfdata_DATA = libedemo.conf

@@ -18,7 +18,7 @@
 ******************************************************************************
 */
 
-#include "edemo_int.h"
+#include <ggi/internal/edemo.h>
 
 /* Function prototypes */
 edemofunc_function1 EDEMO_X_function1;
@@ -31,4 +31,5 @@ struct xedemo_priv
 	int   dummy1;
 	long *dummyptr;
 };
+
 #define XEDEMO_PRIV(vis) ((struct xedemo_priv*) (LIBGGI_EDEMOEXT(vis)->priv))

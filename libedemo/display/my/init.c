@@ -19,7 +19,7 @@
 */
 
 #include <stdio.h>
-#include "edemo_int.h"
+#include <ggi/internal/edemo.h>
 
 
 static int EDEMO_my_function1(ggi_visual_t vis, int arg1)
@@ -27,7 +27,7 @@ static int EDEMO_my_function1(ggi_visual_t vis, int arg1)
 	printf("LibEDEMO: EDEMO_my_function1(%p, %d) called\n", vis, arg1);
 
 	return 0;
-}
+}	/* EDEMO_my_function1 */
 
 
 int EDEMO_my_function2(ggi_visual_t vis, int arg1, int arg2)
@@ -36,7 +36,7 @@ int EDEMO_my_function2(ggi_visual_t vis, int arg1, int arg2)
 	       vis, arg1, arg2);
 
 	return 0;
-}
+}	/* EDEMO_my_function2 */
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
@@ -48,9 +48,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_EDEMOEXT(vis)->function1 = EDEMO_my_function1;
 	LIBGGI_EDEMOEXT(vis)->function2 = EDEMO_my_function2;
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
 	return 0;
-}
+}	/* GGIopen */
 
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
@@ -59,7 +59,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	       vis, dlh);
 
 	return 0;
-}
+}	/* GGIclose */
+
 
 int EDEMOdl_my_edemo(int func, void **funcptr)
 {
@@ -75,10 +76,11 @@ int EDEMOdl_my_edemo(int func, void **funcptr)
 		return 0;
 	default:
 		*funcptr = NULL;
-	}
+	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}
+}	/* EDEMOdl_my_edemo */
+
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>

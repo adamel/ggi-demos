@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "edemo_int.h"
+#include <ggi/internal/edemo.h>
 
 #include <ggi/gg.h> /* We use LibGG to manage config files */
 
@@ -40,6 +40,9 @@ static char     *_edemoconffile      = _edemoconfstub+EDEMOTAGLEN;
 EXPORTVAR ggi_extid _edemoID = -1;
 
 
+#define SUBLIB_PREFIX	"EDEMOdl_"
+
+
 /* Dummy function which returns -1
    We use this to reset the function pointers */
 static int dummyfunc(void)
@@ -47,14 +50,15 @@ static int dummyfunc(void)
 	printf("LibEDEMO: dummyfunc() of LibEDEMO called\n");
 
 	return -1;
-}
+}	/* dummyfunc */
+
 
 /* Reset all function pointers to dummyfunc */
 static void clearfuncs(edemopriv *priv)
 {
 	priv->function1 = (void *) dummyfunc; 
 	priv->function2 = (void *) dummyfunc;
-}
+}	/* clearfuncs */
 
 
 /* This function is called by LibGGI when the API-list changes */
@@ -64,7 +68,8 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	       vis, whatchanged);
 
 	switch (whatchanged) {
-	case GGI_CHG_APILIST: {
+	case GGI_CHG_APILIST:
+		{
 		int i;
 		const char *fname;
 		ggi_dlhandle *lib;
@@ -72,7 +77,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 		clearfuncs(LIBGGI_EDEMOEXT(vis));
 
-		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
+		for (i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 			strcat(api,"-edemo");
 			fname = ggMatchConfig(_edemoConfigHandle, api, NULL);
 			if (fname == NULL) {
@@ -80,14 +85,16 @@ static int changed(ggi_visual_t vis, int whatchanged)
 				continue;
 			}
 			lib = ggiExtensionLoadDL(vis, fname, args, NULL,
-						 "EDEMOdl_");
+						 SUBLIB_PREFIX);
+		}	/* for */
 		}
-	}
-	break;
-	}
+
+		break;
+
+	}	/* switch */
                                 
 	return 0;
-}
+}	/* changed */
 
 
 /* Initialize the extension
@@ -105,7 +112,7 @@ int edemoInit(void)
 			_edemoconffile);
 		_edemoLibIsUp--;
 		return err;
-	}
+	}	/* if */
 
 	_edemoID = ggiExtensionRegister("EDEMO", sizeof(edemopriv), changed);
 
@@ -115,10 +122,10 @@ int edemoInit(void)
 		_edemoLibIsUp--;
 		ggFreeConfig(_edemoConfigHandle);
 		return _edemoID;
-	}
+	}	/* if */
 
 	return 0;
-}
+}	/* edemoInit */
 
 
 /* Deinitialize the extension
@@ -133,7 +140,7 @@ int edemoExit(void)
 		/* Exit only at last call */
 		_edemoLibIsUp--;
 		return 0;
-	}
+	}	/* if */
 	
 	rc = ggiExtensionUnregister(_edemoID);
 	ggFreeConfig(_edemoConfigHandle);
@@ -141,7 +148,7 @@ int edemoExit(void)
 	_edemoLibIsUp = 0;
 
 	return rc;
-}
+}	/* edemoExit */
 
 
 /* Attach the extension to a visual
@@ -160,10 +167,10 @@ int edemoAttach(ggi_visual_t vis)
 
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis, GGI_CHG_APILIST);
-	}
+	}	/* if */
 
 	return rc;
-}
+}	/* edemoAttach */
 
 
 /* Detach the extension from a visual
@@ -173,7 +180,7 @@ int edemoDetach(ggi_visual_t vis)
 	printf("LibEDEMO: edemoDetach(%p) called\n", vis);
 
 	return ggiExtensionDetach(vis, _edemoID);
-}
+}	/* edemoDetach */
 
 /* This should be included by exactly _one_ file in each extension library. */
 #include <ggi/internal/ggilibinit.h>
