@@ -50,7 +50,7 @@ void waitabit(void)
 
 	/* Make sure the display is in sync with the drawing command queue. 
 	 */
-	ggiFlush(vis);
+	ggiFlush(root);
 
 #if 0	/* activate this to test waiting for max times. 
 	 * It will cause the wait to not block indefinitely but only for
@@ -184,6 +184,7 @@ int main(int argc,char **argv)
 			argv[0]);
 		exit(1);
 	}
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
 
 	if (argc > 1) { /* A mode-string was given - so we parse it */
 		if (ggiParseMode(argv[1], &mode) != 0) {
@@ -274,6 +275,7 @@ int main(int argc,char **argv)
 	 */
 	ggiSetGCForeground(vis,white);
 	ggiPuts(vis,0,0,"Press any key to begin tests...");
+	ggiFlush(vis);
 
 	{
 	  root=vis; /* Save root visual */
@@ -315,7 +317,7 @@ int main(int argc,char **argv)
 	 * if (ggiGetc=='y') yes();.
 	 */
 	ggiGetc(root);
-
+	ggiFlush(root);
 
 	/* Now for the first test. Put some text at random places. 
 	 * ggiPuts and friends are very simple and always use a small pixmap font. 
@@ -339,14 +341,16 @@ int main(int argc,char **argv)
 		ggiPuts(vis,x,y,"ggiPuts test!");
 		ggiPuts(sub2,x,y,"other sub test!");
 
-		ggiFlush(vis);	/* Calling ggiFlush() makes sure the drawing on the screen
-				 * is synced with what the programs thinks it should look like.
-				 * This is not strictly necessary here, as LibGGI normally
-				 * comes up in SYNC_MODE which does this automatically if
-				 * necessary. But it is a good idea to get used to ASYNC mode,
-				 * as it brings big performance advantages on some targets,
-				 * as e.g. X.
-				 */
+		ggiFlushRegion(vis,x,y,8+13,8);	
+			/* Calling ggiFlush() makes sure the drawing on the screen
+			 * is synced with what the programs thinks it should look like.
+			 * This is not strictly necessary here, as LibGGI normally
+			 * comes up in SYNC_MODE which does this automatically if
+			 * necessary. But it is a good idea to get used to ASYNC mode,
+			 * as it brings big performance advantages on some targets,
+			 * as e.g. X.
+			 */
+		ggiFlushRegion(sub2,x,y,8*15,8);
 
 		/* If the user hits a key abort this demo. The key will be available
 		 * for fetching with ggiGetc() what will happen in waitabit().
@@ -416,6 +420,7 @@ waitabit();
 		ggiSetGCForeground(sub3,ggiMapColor(vis, &col) );
 		ggiDrawVLine(sub3,i,80,20);
 	}
+	ggiFlush(vis);ggiFlush(sub3);
 
 waitabit();
 
@@ -499,6 +504,7 @@ waitabit();
 		if (y>=(vy-32)) {y=vy-33;dy=-dy;}
 		if (ggiKbhit(vis)) break;
 	}
+	ggiFlush(vis);
 
 waitabit();
 
@@ -520,6 +526,7 @@ waitabit();
 		ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
+	ggiFlush(vis);
 
 waitabit();
 
@@ -541,6 +548,7 @@ waitabit();
 		ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
+	ggiFlush(vis);
 
 waitabit();
 
@@ -553,6 +561,7 @@ waitabit();
 	  for(y=10;y<vy;y++)
 	   ggiPutHLine(vis,0,y,vx,buffer);
 	}
+	ggiFlush(vis);
 
 waitabit();
 
@@ -564,6 +573,7 @@ waitabit();
 	  for(y=10;y<vy;y+=10)
 	   ggiPutBox(vis,y,y,20,20,buffer);
 	}
+	ggiFlush(vis);
 
 waitabit();
 
@@ -575,6 +585,7 @@ waitabit();
 	  for(y=20;y<vy;y+=20)
 	   ggiPutBox(vis,y,y,40,40,buffer);
 	}
+	ggiFlush(vis);
 
 waitabit();
 
@@ -589,6 +600,7 @@ waitabit();
 		ggiDrawLine(vis,0,i,vx-1,i);
 		if (ggiKbhit(vis)) break;
 	}
+	ggiFlush(vis);
 	waitabit();
 
 	for (i=0;i<vx;i++) {
@@ -596,6 +608,7 @@ waitabit();
 		ggiDrawLine(vis,i,0,i,vy-1);
 		if (ggiKbhit(vis)) break;
 	}
+	ggiFlush(vis);
 	waitabit();
 	
 	x=random()%vx;
@@ -630,6 +643,7 @@ waitabit();
 		pthread_cancel(newthread2);
 	}
 
+	ggiFlush(vis);
 waitabit();
 
 
@@ -648,6 +662,7 @@ waitabit();
 		if (ggiKbhit(vis)) break;
 	}
 
+	ggiFlush(vis);
 waitabit();
 
 #define MAGIC_6 1040
@@ -676,6 +691,7 @@ waitabit();
 		if (ggiKbhit(vis)) break;
 	}
 
+	ggiFlush(vis);
 waitabit();
 
 	/* Circles */
@@ -701,6 +717,7 @@ waitabit();
      * which in most cases equals once every frame.
 	 */
 	ggiSetFlags(vis,GGIFLAG_ASYNC);
+	ggiFlush(vis);
 waitabit();
 
 	TestName("Async mode");
@@ -740,6 +757,7 @@ waitabit();
 			if (ggiKbhit(vis)) break;
 		}
 	}
+	ggiFlush(vis);
 
 waitabit();
 	

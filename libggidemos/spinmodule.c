@@ -51,7 +51,7 @@ void *module_main(ggi_visual_t *myvis)
 	do {
 		ggiSetGCForeground(myvis,c++);
 		ggiDrawBox(myvis,x,y,10,10);
-		ggiFlush(myvis);
+		ggiFlushRegion(myvis,x-1,y-1,12,12);	/* tricky - eh ?*/
 		usleep(10000);
 		ggiSetGCForeground(myvis,0);
 		ggiDrawBox(myvis,x,y,10,10);

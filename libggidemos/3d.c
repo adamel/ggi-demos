@@ -505,7 +505,7 @@ int main(int argc, char **argv)
 	/* Allocate space for the shmem visuals. */
 	for(x=0;x<6;x++)
 	{
-		shmid[x]=shmget(ftok("/dev/null",'0'+x), 1024*1024, IPC_CREAT|0666);
+		shmid[x]=shmget(ftok("/dev/null",'0'+x), 1024*1024*3, IPC_CREAT|0666);
 		printf("shmid[%d]=%d\n",x,shmid[x]);
 	}
 
