@@ -1,4 +1,4 @@
-/* $Id: subdemo.c,v 1.7 2004/09/18 12:45:48 cegger Exp $
+/* $Id: subdemo.c,v 1.8 2004/11/17 20:18:45 cegger Exp $
  * subdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *                        1997 by Jason McMullan jmcc@ggi-project.org
  *
@@ -13,11 +13,19 @@
  *   or consequences raised by use or inability to use this program.
  */
 
+
+#include "config.h"
+
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef HAVE_SYS_TIME_H
+#include <sys/time.h>
+#elif HAVE_TIME_H
+#include <time.h>
+#endif
 
 /* Include the LibGGI declarations.
  */
