@@ -210,7 +210,7 @@ ggi_pixel inline SetColPat(int posx,int posy,struct texture *file)
 	ggi_color hlpmap;
 	ggi_pixel pixel;
 	
-#if 0
+#if 1
 	ggiGetPixel(file->vis,posx,posy,&pixel);
 	ggiUnmapPixel(file->vis,pixel,&hlpmap);
 	return ggiMapColor(vis, &hlpmap);
@@ -351,21 +351,18 @@ int align(int face)
 		help[x]=currcube[face].xsize[x];
 	help[1]=0.0;
 	angle1=currcube[face].xsize[0]/Vector_Length(help);
-//	printf("cos(angle1): %f\n",angle1);
 	if (angle1<=1.0) angle1=acos(angle1);else angle1=0.0;
 
 	for(x=0;x<3;x++)
 		help[x]=currcube[face].ysize[x];
 	help[0]=0.0;
 	angle2=currcube[face].ysize[1]/Vector_Length(help);
-//	printf("cos(angle2): %f\n",angle2);
 	if (angle2<=1.0) angle2=acos(angle2);else angle2=0.0;
 
 	for(x=0;x<3;x++)
 		help[x]=currcube[face].xsize[x];
 	help[2]=0.0;
 	angle3=currcube[face].xsize[0]/Vector_Length(help);
-//	printf("cos(angle3): %f\n",angle3);
 	if (angle3<=1.0) angle3=acos(angle3);else angle3=0.0;
 
 	major=!major;
@@ -374,19 +371,16 @@ int align(int face)
 		if (angle1>3.0/180.0*M_PI) angle1=3.0/180.0*M_PI;
 		if (currcube[face].xsize[2]>0) angle1=-angle1;
 		turn_add(0,2,angle1);
-//		printf("angle1: %f\n",angle1*180/M_PI);
 	}
 	{
 		if (angle2>3.0/180.0*M_PI) angle2=3.0/180.0*M_PI;
 		if (currcube[face].ysize[2]>0) angle2=-angle2;
 		turn_add(1,2,angle2);
-//		printf("angle2: %f\n",angle2*180/M_PI);
 	}
 	{
 		if (angle3>3.0/180.0*M_PI) angle3=3.0/180.0*M_PI;
 		if (currcube[face].xsize[1]>0) angle3=-angle3;
 		turn_add(0,1,angle3);
-//		printf("angle3: %f\n",angle3*180/M_PI);
 	}
 
 	return (fabs(angle1)+fabs(angle2)+fabs(angle3) <=1e-3);
@@ -430,14 +424,6 @@ int spawn_bg(char *what)
 		execlp("/bin/sh","/bin/sh","-c",what, NULL);
 		exit(127);
 	} else return pid;
-#if FG
-        do {
-		if (waitpid(pid, &status, 0) == -1) {
-			if (errno != EINTR)
-				return -1;
-		} else
-	}while(1); 
-#endif
 }
 
 int main(int argc, char **argv)
@@ -615,17 +601,18 @@ int main(int argc, char **argv)
 		cubesides[x].texture.filey=submode[x].visible.y;
 
 		sprintf(text,"display-memory:-input:keyfile:%d:%d:%s",memlen,x,"/dev/null");
-		printf("GGI_DISPLAY=%s\n",text);
 		setenv("GGI_DISPLAY",text,1);
 		ggiSPrintMode(text,&submode[x]);
-		printf("GGI_DEFMODE=\"%s\"\n",text);
 		setenv("GGI_DEFMODE",text,1);
 		if (progarg<argc) {
-			printf("execing: %s\n",argv[progarg]);
+			printf("face %d execing: %s\n",x,argv[progarg]);
 			cubesides[x].texture.pid=spawn_bg(argv[progarg++]);
+		} else {
+			printf("GGI_DEFMODE=\"%s\"\n",text);
+			sprintf(text,"display-memory:-input:keyfile:%d:%d:%s",memlen,x,"/dev/null");
+			printf("GGI_DISPLAY=%s\n",text);
 		}
 	}
-	printf("export GGI_DEFMODE GGI_DISPLAY\n");
 
 	{
 		ggi_color black  = { 0x0000, 0x0000, 0x0000 };
@@ -653,11 +640,29 @@ int main(int argc, char **argv)
 
 	while(noquit) {
 		
+		
 		blink=!blink;
 		Matrix_times_Matrix((double *)current,(double *)speed);
 
 		{
 			double best=0.0;
+			for(x=0;x<6;x++) {
+				ggiGetMode(memvis[x],&submode[x]);
+				if (cubesides[x].texture.filex!=
+					submode[x].visible.x ||
+					cubesides[x].texture.filey!=
+					submode[x].visible.y) {
+						ggiSetMode(memvis[x],&submode[x]);
+						if (GT_SCHEME(submode[x].graphtype) == GT_PALETTE) {
+							ggiSetColorfulPalette(memvis[x]);
+						}
+						cubesides[x].texture.filex=submode[x].visible.x;
+						cubesides[x].texture.filey=submode[x].visible.y;
+						printf("Mode change on face %d to %dx%d\n",x,
+						cubesides[x].texture.filex,
+						cubesides[x].texture.filey);
+				}
+			}
 			for(x=0;x<6;x++) {
 				transform_plane((double *)current,&cubesides[x],&currcube[x]);
 				if (autoactive && currcube[x].relfacing > best ) {
