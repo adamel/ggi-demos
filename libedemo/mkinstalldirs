@@ -4,7 +4,7 @@
 # Created: 1993-05-16
 # Public domain
 
-# $Id: mkinstalldirs,v 1.1 1999/06/16 22:33:40 marcus Exp $
+# $Id: mkinstalldirs,v 1.1 1999/06/21 22:50:17 marcus Exp $
 
 errstatus=0
 
@@ -26,6 +26,10 @@ do
 
         mkdir "$pathcomp" || lasterr=$?
 
+	if test "$?" = "0"; then
+	  chmod 0755 "$pathcomp"
+ 	fi
+	
         if test ! -d "$pathcomp"; then
   	  errstatus=$lasterr
         fi
