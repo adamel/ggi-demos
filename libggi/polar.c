@@ -1,6 +1,6 @@
 /*
  * polar.c
- * $Id: polar.c,v 1.1 2000/10/15 18:43:16 steve Exp $
+ * $Id: polar.c,v 1.2 2000/10/15 22:09:10 steve Exp $
  *
  * by Steve Cheng (2000-10-15)
  *

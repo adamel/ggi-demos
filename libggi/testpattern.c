@@ -1,7 +1,7 @@
 /*
 	test pattern generator
 	**********************
-	$Id: testpattern.c,v 1.1 1998/12/23 21:53:06 becka Exp $
+	$Id: testpattern.c,v 1.2 1999/01/21 07:28:33 ajapted Exp $
 	(c) H. Niemann  1997,1998
 
  *   This software is placed in the public domain and can be used freely
