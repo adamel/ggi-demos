@@ -100,6 +100,8 @@ AC_CHECK_FUNCS([strcspn strspn strtol strtoul setenv putenv fork kill])
 
 
 if test "$ac_cv_c_compiler_gnu" = "yes"; then
+    GGI_CC_CHECK4_OPTION([std=gnu99])
+
     # Common warning flags
     CFLAGS="$CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wno-uninitialized -Wstrict-prototypes -Wswitch"
