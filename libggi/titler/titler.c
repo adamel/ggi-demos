@@ -1,4 +1,4 @@
-/*
+/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
  * titler.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely

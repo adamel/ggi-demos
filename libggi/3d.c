@@ -1,4 +1,4 @@
-/*
+/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
  * cubedemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is just a pretty cool demo which runs up to 6 other GGI programs

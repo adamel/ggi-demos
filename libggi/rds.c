@@ -1,4 +1,4 @@
-/*
+/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
  * rds.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a
