@@ -11,7 +11,7 @@ LDADD = -lggi
 
 lib_LTLIBRARIES = libspinmodule.la
 
-libspinmodule_la_LIBADD = -lggi -lgg
+libspinmodule_la_LIBADD = -lggi
 
 libspinmodule_la_SOURCES = spinmodule.c
 
@@ -21,11 +21,5 @@ libspinmodule_la_LDFLAGS = ${extra_libraries} -module		\
 
 spinmodule.so$(EXEEXT):
 	cp ./.libs/libspinmodule.so .
-
-testpattern_LDADD = -lggi -lgg
-
-giidemo_LDADD = -lggi -lgii
-subdemo_LDADD = -lggi -lpthread -lgg
-
 
 EXTRA_DIST = 3d.6 ggibench.h
