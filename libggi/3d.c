@@ -763,8 +763,7 @@ int main(int argc, char **argv)
 		submode[x].virt.y = slavesizey;
 
 		memlen =
-		    submode[x].virt.x * submode[x].virt.y * ((bitsize + 7) /
-							     8) +
+		    submode[x].virt.x * submode[x].virt.y * GT_ByPP(bitsize) +
 		    64 * 1024;
 		/* Add some slack for the -input queues */
 
