@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.1 1999/06/21 22:50:17 marcus Exp $
+dnl $Id: configure.in,v 1.2 2000/02/27 17:56:59 marcus Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -35,7 +35,7 @@ dnl Tell the build system that this is a well-written extension from which
 dnl it is possible to build Win32 DLLs
 AC_LIBTOOL_WIN32_DLL
 dnl Configure libtool
-AM_PROG_LIBTOOL
+AC_PROG_LIBTOOL
 dnl Check for the 'install' program
 AC_PROG_INSTALL
 
