@@ -1,7 +1,7 @@
 /*
 	test pattern generator
 	**********************
-	$Id: testpattern.c,v 1.16 1998/11/13 14:25:04 marcus Exp $
+	$Id: testpattern.c,v 1.1 1998/12/23 21:53:06 becka Exp $
 	(c) H. Niemann  1997,1998
 
  *   This software is placed in the public domain and can be used freely
@@ -69,19 +69,7 @@ void setcolors(void)
 
 	/* If we're in indexed mode, the initial palette is undefined */
 	if(GT_SCHEME(mode.graphtype)==GT_PALETTE) {
-		ggi_color colormap[8];
-		int i;
-
-		for(i = 0; i<8; i++) {
-		       
-			colormap[i].r = (i & 4) ? 0xFFFF : 0;
-			colormap[i].g = (i & 2) ? 0xFFFF : 0;
-			colormap[i].b = (i & 1) ? 0xFFFF : 0;
-			
-		}
-		
-		/* Place colormap anywhere the target wants */
-		ggiSetPalette(vis, -1, 8, colormap);
+		ggiSetColorfulPalette(vis);
 	}
 
 	col.r=0xFFFF; col.g=0xFFFF; col.b=0xFFFF;

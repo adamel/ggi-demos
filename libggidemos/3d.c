@@ -65,59 +65,6 @@ void usage(const char *prog)
 	exit(1);
 }
 
-/* Palette helper function
- */
-static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
-{
-	ggi_mode mode;
-
-	int depth, numcols;
-
-	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-	ggi_color white  = { 0xffff, 0xffff, 0xffff };
-	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
-	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
-
-
-	ggiGetMode(vis, &mode);
-
-	depth = GT_DEPTH(mode.graphtype);
-	numcols = 1 << depth;
-
-	if (depth < 3) {
-
-		palette[0] = black;
-		palette[1] = white;
-		palette[2] = blue;
-		palette[3] = yellow;
-
-	} else {
-		int i;
-
-		int rnum = (depth+1) / 3;
-		int gnum = (depth+2) / 3;
-		int bnum = (depth)   / 3;
-
-		int rmask = (1 << rnum) - 1;
-		int gmask = (1 << gnum) - 1;
-		int bmask = (1 << bnum) - 1;
-
-		for (i=0; i < numcols; i++) {
-
-			int j=i, r, g, b;
-			
-			b = j & bmask;  j >>= bnum;
-			g = j & gmask;  j >>= gnum;
-			r = j & rmask;
-
-			palette[i].r = r * 0xffff / rmask;
-			palette[i].g = g * 0xffff / gmask;
-			palette[i].b = b * 0xffff / bmask;
-		}
-        }
-
-        ggiSetPalette(vis, 0, numcols, palette);
-}
 
 typedef double Matrix3D[3][3];
 typedef double Vector3D[3];
@@ -441,7 +388,6 @@ int main(int argc, char **argv)
 	 */
 
 	const char *prog;	/* Make an alias for the program name */
-	ggi_color pal[256];	/* For palettized modes. */
 	ggi_color map;		/* Helper for color mapping */
 
 	ggi_graphtype type;	/* graphics type */
@@ -547,7 +493,7 @@ int main(int argc, char **argv)
 	depth=GT_DEPTH(mode.graphtype);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		Setup_Palette(vis,pal);
+		ggiSetColorfulPalette(vis);
 	}
 	
 	map.r= map.g= map.b= 0xFFFF;
@@ -595,7 +541,7 @@ int main(int argc, char **argv)
 		err=ggiSetMode(memvis[x],&submode[x]);
 		
 		if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-			Setup_Palette(memvis[x],pal);
+			ggiSetColorfulPalette(memvis[x]);
 		}
 
 		/* Check for errors */

@@ -108,10 +108,6 @@ int main(int argc,char **argv)
 					 * code below for details.
 					 */
 
-	ggi_color pal[256];		/* This holds the palette we will soon set for 
-					 * GT_8BIT type graphics modes
-					 */
-
 	int depth;			/* The depth is used for chosing a graphics type.
 					 * it is mapped to the right GT_* by a switch-statement.
 					 */
@@ -391,6 +387,8 @@ waitabit();
 
 	for (i=0;i<sx;i++) {
 
+		ggi_color col;
+
 		/* make x so it varies from 0-0xffff over the visible length
 		 */
 		x= 0xffff*i/(sx-1);
@@ -398,13 +396,13 @@ waitabit();
 		/* Now first make a color descriptor for the red bar. It will
 		 * holf the R/G/B triplet x/0/0 describing the shades of red.
 		 */
-		pal[0].r=x;pal[0].g=0;pal[0].b=0;
+		col.r=x;col.g=0;col.b=0;
 
 		/* ggiMapColor will return the color value that is closest
 		 * to the requested color. We set this a ctive drawing color.
 		 */
-		ggiSetGCForeground(vis,ggiMapColor(vis, &pal[0]) );
-		ggiSetGCForeground(sub3,ggiMapColor(vis, &pal[0]) );
+		ggiSetGCForeground(vis,ggiMapColor(vis, &col) );
+		ggiSetGCForeground(sub3,ggiMapColor(vis, &col) );
 		
 		/* Then we draw a small vertical line at x=i, y=20 and height=20.
 		 */
@@ -413,24 +411,24 @@ waitabit();
 		
 		/* Now we do the same with green. 
 		 */
-		pal[0].r=0;pal[0].g=x;pal[0].b=0;
-		ggiSetGCForeground(vis,ggiMapColor(vis, &pal[0]) );
+		col.r=0;col.g=x;col.b=0;
+		ggiSetGCForeground(vis,ggiMapColor(vis, &col) );
 		ggiDrawVLine(vis,i,40,20);	/* x=i, y=40, height=20 */
-		ggiSetGCForeground(sub3,ggiMapColor(vis, &pal[0]) );
+		ggiSetGCForeground(sub3,ggiMapColor(vis, &col) );
 		ggiDrawVLine(sub3,i,40,20);	/* x=i, y=40, height=20 */
 
 		/* blue */
-		pal[0].r=0;pal[0].g=0;pal[0].b=x;
-		ggiSetGCForeground(vis,ggiMapColor(vis, &pal[0]) );
+		col.r=0;col.g=0;col.b=x;
+		ggiSetGCForeground(vis,ggiMapColor(vis, &col) );
 		ggiDrawVLine(vis,i,60,20);
-		ggiSetGCForeground(sub3,ggiMapColor(vis, &pal[0]) );
+		ggiSetGCForeground(sub3,ggiMapColor(vis, &col) );
 		ggiDrawVLine(sub3,i,60,20);
 
 		/* grey */
-		pal[0].r=x;pal[0].g=x;pal[0].b=x;
-		ggiSetGCForeground(vis,ggiMapColor(vis, &pal[0]) );
+		col.r=x;col.g=x;col.b=x;
+		ggiSetGCForeground(vis,ggiMapColor(vis, &col) );
 		ggiDrawVLine(vis,i,80,20);
-		ggiSetGCForeground(sub3,ggiMapColor(vis, &pal[0]) );
+		ggiSetGCForeground(sub3,ggiMapColor(vis, &col) );
 		ggiDrawVLine(sub3,i,80,20);
 	}
 
@@ -496,11 +494,7 @@ waitabit();
 	 * On paletteless modes the ggiSetPalette() call will fail.
 	 * We silently ignore that.
 	 */
-	for(c=0;c<256;c++)
-	{ pal[c].r=c*256;
-	  pal[c].g=256*(255-c);
-	  pal[c].b=(128-abs(128-c))*7*64; }
-        ggiSetPalette(vis,0,256,pal);
+        ggiSetColorfulPalette(vis);
 
 	/* Blit rectangular solid boxes in random places.
 	 */
