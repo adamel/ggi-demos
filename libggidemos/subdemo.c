@@ -30,6 +30,7 @@
 ggi_visual_t root,vis,sub2,sub3;
 
 #include <dlfcn.h>
+#define __C_ASM_H /* Workaround for retarded Digital Unix headers */
 #include <pthread.h>
        
 /* In case we were called with wrong parameters, give an explanation.
@@ -75,9 +76,10 @@ void waitabit(void)
 #endif
 }
 
-/* Pixel value for white. See main() on how to get at it.
+/* Pixel value for black and white. See main() on how to get at it.
  */
-ggi_uint white;
+static ggi_uint black;
+static ggi_uint white;
 
 /* Print the name of the current test in the top left corner.
  */
@@ -265,11 +267,19 @@ int main(int argc,char **argv)
 	 * compatible programs, you need to ask LibGGI for the color value associated
 	 * with a given color. We will do this now:
 	 */
-	map[0].r=0xFFFF;
-	map[0].g=0xFFFF;
-	map[0].b=0xFFFF;
-	white=ggiMapColor(vis, &map[0]);
+	map[0].r = 0xFFFF;
+	map[0].g = 0xFFFF;
+	map[0].b = 0xFFFF;
+	white = ggiMapColor(vis, &map[0]);
 	printf("white=%d\n",white);
+
+	map[0].r = map[0].g = map[0].b = 0x0;
+	black = ggiMapColor(vis, &map[0]);
+	fprintf(stderr,"black=%d\n", black);
+
+	/* Clear screen. */
+	ggiSetGCForeground(vis, black);
+	ggiFillscreen(vis);
 
 	/* Set the drawing color to white and display some text at 0/0. 
 	 */
@@ -474,7 +484,7 @@ waitabit();
 		ggiClose(memvis);
 	}
 
-waitabit();
+	waitabit();
 
 	/* Set a colorful palette for the other tests.
 	 * Please note that GGI always uses 16 bit palettes, so
@@ -509,7 +519,7 @@ waitabit();
 waitabit();
 
 	/* Hline tests. First get a clean screen back. */
-	ggiSetGCForeground(vis,0);
+	ggiSetGCForeground(vis, black);
 	ggiFillscreen(vis);
 
 	/* Draw horizontal lines.
@@ -531,7 +541,7 @@ waitabit();
 waitabit();
 
 	/* VLine Tests. First clear screen. */
-	ggiSetGCForeground(vis,0);
+	ggiSetGCForeground(vis, black);
 	ggiFillscreen(vis);
 
 	/* Draw vertical lines.
@@ -590,7 +600,7 @@ waitabit();
 waitabit();
 
 	/* Linedrawing tests */
-	ggiSetGCForeground(vis,0);
+	ggiSetGCForeground(vis, black);
 	ggiFillscreen(vis);
 
 	TestName("Line");
@@ -648,7 +658,7 @@ waitabit();
 
 
 	/* The usual "draw random sized box" test */
-	ggiSetGCForeground(vis,0);
+	ggiSetGCForeground(vis, black);
 	ggiFillscreen(vis);
 	TestName("Box");
 
@@ -669,7 +679,7 @@ waitabit();
 
 	/* Check color packing i.e. multi-"color-to-index" conversion 
 	 */
-	ggiSetGCForeground(vis,0);
+	ggiSetGCForeground(vis, black);
 	ggiFillscreen(vis);
 	TestName("ColorPack");
 
