@@ -640,6 +640,10 @@ int main(int argc, char **argv)
 	noquit=1;
 	is_escape=0;
 	clk=clock();
+	turn_add(0,2,-M_PI/180.0);
+	turn_add(0,1,-M_PI/180.0);
+	turn_add(2,1,-M_PI/180.0);
+
 	while(noquit) {
 		
 		blink=!blink;
