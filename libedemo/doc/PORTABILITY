@@ -34,7 +34,7 @@ Linking
 For libraries you should specify the version number with
 '-version-info major:minor'.
 
-For sublibs you should turn of versioning with '-avoid-version'.
+For sublibs you should turn off versioning with '-avoid-version'.
 
 When linking sublibs you must pass the '-module' flag.
 
