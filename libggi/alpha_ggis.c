@@ -29,15 +29,15 @@
 #include <ggi/ggi.h>
 
 
-#define fixed  sint32   /* 16.16 */
+#define fixed  sint32		/* 16.16 */
 
 #define DEFAULT_WIDTH   320
 #define DEFAULT_HEIGHT  200
 
-#define DEFAULT_GENTIME      850   /* msec */
-#define DEFAULT_MAXSIZE      140   /* percent */
-#define DEFAULT_CLUSTERSIZE  100   /* percent */
-#define DEFAULT_SPEED        20 
+#define DEFAULT_GENTIME      850	/* msec */
+#define DEFAULT_MAXSIZE      140	/* percent */
+#define DEFAULT_CLUSTERSIZE  100	/* percent */
+#define DEFAULT_SPEED        20
 
 /* Global Info */
 
@@ -49,10 +49,10 @@ static int banner_width;
 static int banner_height;
 static int banner_diag;
 
-static int gen_time;	  /* msec */
-static fixed max_size;    /* default 1.0 = full screen */
-static int cluster_size;  /* pixels */
-static int fixed_speed=0;
+static int gen_time;		/* msec */
+static fixed max_size;		/* default 1.0 = full screen */
+static int cluster_size;	/* pixels */
+static int fixed_speed = 0;
 static int speed;
 
 static char *target_str = NULL;
@@ -67,17 +67,16 @@ static void *image_buf;
 static size_t image_size;
 
 
-typedef struct texture
-{
-        struct texture *succ;
-        struct texture *tail;
+typedef struct texture {
+	struct texture *succ;
+	struct texture *tail;
 
-        fixed mid_x, mid_y;
-        fixed size;
-        fixed millis;
-        fixed speed;
+	fixed mid_x, mid_y;
+	fixed size;
+	fixed millis;
+	fixed speed;
 
-        uint16 color;
+	uint16 color;
 } Texture;
 
 static Texture *texture_list;
@@ -87,21 +86,21 @@ static char *banner[46];
 
 static void banner_size(int *width, int *height)
 {
-        *width=0;
+	*width = 0;
 
-        for (*height=0; banner[*height] != NULL; (*height)++) {
+	for (*height = 0; banner[*height] != NULL; (*height)++) {
 
-                int len = strlen(banner[*height]);
+		int len = strlen(banner[*height]);
 
-                if (len > *width) {
-                        *width = len;
+		if (len > *width) {
+			*width = len;
 		}
-        }
+	}
 }
 
 static long random_in_range(int low, int high)
 {
-	return low + random() % (high-low+1);
+	return low + random() % (high - low + 1);
 }
 
 static void setup_palette(void)
@@ -119,15 +118,15 @@ static void setup_palette(void)
 		}
 	}
 
-	for (i=0; i < 256; i++) {
+	for (i = 0; i < 256; i++) {
 
 		ggi_color col;
 
 		int k = i * 0xc000 / 255;
 
-		col.r = k + ((i & 0xe0) << (14-3-5));
-		col.g = k + ((i & 0x1c) << (14-3-2));
-		col.b = k + ((i & 0x03) << (14-2-0));
+		col.r = k + ((i & 0xe0) << (14 - 3 - 5));
+		col.g = k + ((i & 0x1c) << (14 - 3 - 2));
+		col.b = k + ((i & 0x03) << (14 - 2 - 0));
 
 		lookup[i] = ggiMapColor(vis, &col);
 	}
@@ -135,11 +134,11 @@ static void setup_palette(void)
 
 static uint8 trans_buffer[8192];
 
-static void translate_hline(int x, int y, int w, uint8 *data)
+static void translate_hline(int x, int y, int w, uint8 * data)
 {
 	int ww = w;
 
-	uint8  *buf1 = (uint8  *) trans_buffer;
+	uint8 *buf1 = (uint8 *) trans_buffer;
 	uint16 *buf2 = (uint16 *) trans_buffer;
 	uint32 *buf4 = (uint32 *) trans_buffer;
 
@@ -161,8 +160,10 @@ static void translate_hline(int x, int y, int w, uint8 *data)
 		for (; ww > 0; ww--) {
 			ggi_pixel pix = lookup[*data++];
 
-			*buf1++ = pix; pix >>= 8;
-			*buf1++ = pix; pix >>= 8;
+			*buf1++ = pix;
+			pix >>= 8;
+			*buf1++ = pix;
+			pix >>= 8;
 			*buf1++ = pix;
 		}
 		break;
@@ -173,153 +174,166 @@ static void translate_hline(int x, int y, int w, uint8 *data)
 		}
 		break;
 	}
-	
+
 	ggiPutHLine(vis, x, y, w, trans_buffer);
 }
 
 static void update_frame(void)
 {
 	if (use_putbox) {
-		ggiPutBox(vis, 0, 0, screen_width, screen_height, image_buf);
+		ggiPutBox(vis, 0, 0, screen_width, screen_height,
+			  image_buf);
 	} else {
 		int y;
 		uint8 *src = (uint8 *) image_buf;
 
-		for (y=0; y < screen_height; y++) {
+		for (y = 0; y < screen_height; y++) {
 			translate_hline(0, y, screen_width, src);
 			src += screen_width;
 		}
 	}
 
-        ggiFlush(vis);
+	ggiFlush(vis);
 }
 
 static void init_textures(void)
 {
-        texture_list = NULL;
+	texture_list = NULL;
 }
 
 static void free_textures(void)
 {
 	Texture *t;
 
-        while (texture_list != NULL) {
-		
+	while (texture_list != NULL) {
+
 		t = texture_list;
 		texture_list = t->succ;
-		
+
 		free(t);
 	}
 }
 
 static void add_texture(int x, int y, int color)
 {
-        Texture *t;
+	Texture *t;
 
-        t = (Texture *) malloc(sizeof(Texture));
+	t = (Texture *) malloc(sizeof(Texture));
 
-        t->mid_x = x << 16;
-        t->mid_y = y << 16;
+	t->mid_x = x << 16;
+	t->mid_y = y << 16;
 
-        t->millis = 0;
-        t->color  = (uint16) color;
-        t->speed  = speed + (fixed_speed ? 0 :
-			random_in_range(-(speed/2), +(speed/2)));
-        t->succ = texture_list;
-        texture_list = t;
+	t->millis = 0;
+	t->color = (uint16) color;
+	t->speed = speed + (fixed_speed ? 0 :
+			    random_in_range(-(speed / 2), +(speed / 2)));
+	t->succ = texture_list;
+	texture_list = t;
 }
 
-static void render_texture(int width, int height, Texture *t)
+static void render_texture(int width, int height, Texture * t)
 {
-        int x, y;
-        int sx, sy, bx;
-        int dx, dy;
+	int x, y;
+	int sx, sy, bx;
+	int dx, dy;
 
 	int G_h = height, G_w = width;
 
-        uint8 *dest;
+	uint8 *dest;
 
-        height <<= 16;
-        width  <<= 16;
+	height <<= 16;
+	width <<= 16;
 
-        dx = dy = t->size * screen_diag / banner_diag;
+	dx = dy = t->size * screen_diag / banner_diag;
 
-        bx = t->mid_x - (banner_width  * dx / 2);
-        sy = t->mid_y - (banner_height * dy / 2);
+	bx = t->mid_x - (banner_width * dx / 2);
+	sy = t->mid_y - (banner_height * dy / 2);
 
-        for (y=0; (banner[y] != NULL) && (sy < height); y++, sy += dy) {
+	for (y = 0; (banner[y] != NULL) && (sy < height); y++, sy += dy) {
 
-                char *pos = banner[y];
+		char *pos = banner[y];
 
-		int zy1 = (sy)      >> 16;
+		int zy1 = (sy) >> 16;
 		int zy2 = (sy + dy) >> 16;
-		
-		if (zy2 >= G_h) break;
 
-                if (sy >= 0) {
+		if (zy2 >= G_h)
+			break;
 
-                        dest = image_buf;
-                        dest += ((sy>>16) * screen_width);
+		if (sy >= 0) {
 
-                        for (x=0, sx=bx; (*pos != 0) && (sx < width); 
+			dest = image_buf;
+			dest += ((sy >> 16) * screen_width);
+
+			for (x = 0, sx = bx; (*pos != 0) && (sx < width);
 			     x++, pos++, sx += dx) {
-			
-				int zx1 = (sx)      >> 16;
+
+				int zx1 = (sx) >> 16;
 				int zx2 = (sx + dx) >> 16;
-			
-				if (zx2 >= G_w) break;
 
-                                if ((sx >= 0) && (*pos == '#')) {
+				if (zx2 >= G_w)
+					break;
 
-					int xx, yy;  uint8 *dest2 = dest;
+				if ((sx >= 0) && (*pos == '#')) {
 
-					for (yy=zy1; yy < zy2; yy++, dest2 += screen_width)
-					for (xx=zx1; xx < zx2; xx++) {
+					int xx, yy;
+					uint8 *dest2 = dest;
 
-						dest2[xx] = (dest2[xx] >> 2) + (uint8) ((t->color * 3) >> 2);
-					}
-                                }
-                        }
-                }
-        }
+					for (yy = zy1; yy < zy2;
+					     yy++, dest2 += screen_width)
+						for (xx = zx1; xx < zx2;
+						     xx++) {
+
+							dest2[xx] =
+							    (dest2[xx] >>
+							     2) +
+							    (uint8) ((t->
+								      color
+								      *
+								      3) >>
+								     2);
+						}
+				}
+			}
+		}
+	}
 }
 
-static void update_texture(Texture *t, Texture ***prev_ptr, int millis)
+static void update_texture(Texture * t, Texture *** prev_ptr, int millis)
 {
-        t->millis += millis;
+	t->millis += millis;
 
-        t->size = t->millis * t->speed;
+	t->size = t->millis * t->speed;
 
-        if (t->size > max_size) {
-                
-                /* remove texture */
+	if (t->size > max_size) {
 
-                **prev_ptr = t->succ;
+		/* remove texture */
+
+		**prev_ptr = t->succ;
 
 		free(t);
 
-                return;
-        }
+		return;
+	}
 
-        *prev_ptr = &t->succ;
+	*prev_ptr = &t->succ;
 
-        render_texture(screen_width, screen_height, t);
+	render_texture(screen_width, screen_height, t);
 }
 
 static void update_all_textures(int millis)
 {
-        Texture *cur;
-        Texture **prev_ptr;
+	Texture *cur;
+	Texture **prev_ptr;
 
-        cur = texture_list;
-        prev_ptr = (Texture **) &texture_list;
+	cur = texture_list;
+	prev_ptr = (Texture **) & texture_list;
 
-        while (cur != NULL) {
+	while (cur != NULL) {
 
-                update_texture(cur, &prev_ptr, millis);
+		update_texture(cur, &prev_ptr, millis);
 
-                cur = *prev_ptr;
-        }
+		cur = *prev_ptr;
+	}
 }
 
 static void show_usage(char *progname)
@@ -331,97 +345,102 @@ static void show_usage(char *progname)
 	}
 
 	printf("\nUSAGE: "
-		"%s [OPTION]...\n\n"
-		"Options:\n"
-		"    -h, --help\n" 
-		"    -m, --mode      <mode spec>\n" 
-		"    -t, --target    <target spec>\n"
-		"    -g, --gentime   <generation time>\n"
-		"    -s, --speed     <speed>\n"
-		"    -z, --size      <percentage>\n"
-		"    -c, --cluster   <percentage>\n"
-		"    -f, --fixed\n\n",
-		progname);
+	       "%s [OPTION]...\n\n"
+	       "Options:\n"
+	       "    -h, --help\n"
+	       "    -m, --mode      <mode spec>\n"
+	       "    -t, --target    <target spec>\n"
+	       "    -g, --gentime   <generation time>\n"
+	       "    -s, --speed     <speed>\n"
+	       "    -z, --size      <percentage>\n"
+	       "    -c, --cluster   <percentage>\n"
+	       "    -f, --fixed\n\n", progname);
 }
 
 int main(int argc, char **argv)
-{ 
-        int gen_millis;
+{
+	int gen_millis;
 
-        struct timeval prev_time, cur_time;
+	struct timeval prev_time, cur_time;
 
 	int x, y, i;
 
 
-        /* initialize */
+	/* initialize */
 
-        srand((unsigned int)time(NULL));
+	srand((unsigned int) time(NULL));
 
-        banner_size(&banner_width, &banner_height);
+	banner_size(&banner_width, &banner_height);
 
-        banner_diag = sqrt((double)(banner_width * banner_width +
-                              banner_height * banner_height));
+	banner_diag = sqrt((double) (banner_width * banner_width +
+				     banner_height * banner_height));
 
-        screen_width  = DEFAULT_WIDTH;
-        screen_height = DEFAULT_HEIGHT;
+	screen_width = DEFAULT_WIDTH;
+	screen_height = DEFAULT_HEIGHT;
 
-        gen_time = DEFAULT_GENTIME;
+	gen_time = DEFAULT_GENTIME;
 
-        speed        = -1;
-        max_size     = -1;
+	speed = -1;
+	max_size = -1;
 	cluster_size = -1;
 
-        init_textures();
+	init_textures();
 
 	ggiParseMode("", &vis_mode);
 
-        
+
 	/* handle arguments */
 
-	for (i=1; i < argc; i++) {
+	for (i = 1; i < argc; i++) {
 
 #define CMPOPT(x,s,l,n)  (((strcmp(x,s)==0) || \
 			   (strcmp(x,l)==0)) && ((i+n) < argc))
 
 		if (CMPOPT(argv[i], "-h", "--help", 0)) {
-		    
+
 			show_usage(argv[0]);
 			exit(0);
 		}
 
 		if (CMPOPT(argv[i], "-m", "--mode", 1)) {
-		    
-			i++; ggiParseMode(argv[i], &vis_mode);
+
+			i++;
+			ggiParseMode(argv[i], &vis_mode);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-t", "--target", 1)) {
 
-			i++; target_str = argv[i];
+			i++;
+			target_str = argv[i];
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-g", "--gentime", 1)) {
 
-			i++; gen_time = atoi(argv[i]);
+			i++;
+			gen_time = atoi(argv[i]);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-s", "--speed", 1)) {
 
-			i++; speed = atoi(argv[i]);
+			i++;
+			speed = atoi(argv[i]);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-z", "--size", 1)) {
 
-			i++; max_size = atoi(argv[i]);
+			i++;
+			max_size = atoi(argv[i]);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-c", "--cluster", 1)) {
 
-			i++; cluster_size = atoi(argv[i]);
+			i++;
+			cluster_size = atoi(argv[i]);
 			continue;
 		}
 
@@ -454,74 +473,78 @@ int main(int argc, char **argv)
 	}
 
 
-        /* setup graphics mode */
+	/* setup graphics mode */
 
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr,
+			"%s: unable to initialize libggi, exiting.\n",
 			argv[0]);
 		exit(1);
 	}
 
-        vis = ggiOpen(target_str, NULL);
+	vis = ggiOpen(target_str, NULL);
 
-        if (vis == NULL) {
-                fprintf(stderr, "Failed to open visual.\n");
-                exit(1);
-        }
+	if (vis == NULL) {
+		fprintf(stderr, "Failed to open visual.\n");
+		exit(1);
+	}
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	
+
 	ggiCheckMode(vis, &vis_mode);
 
-        if (ggiSetMode(vis, &vis_mode) < 0) {
+	if (ggiSetMode(vis, &vis_mode) < 0) {
 		fprintf(stderr, "%s: mode refused.\n", argv[0]);
 		exit(1);
 	}
-	
-        setup_palette();
 
-	screen_width  = vis_mode.visible.x;
+	setup_palette();
+
+	screen_width = vis_mode.visible.x;
 	screen_height = vis_mode.visible.y;
 
-        screen_diag = sqrt((double)(screen_width  * screen_width +
-			   screen_height * screen_height));
+	screen_diag = sqrt((double) (screen_width * screen_width +
+				     screen_height * screen_height));
 
-        image_size = screen_width * screen_height * 1;
+	image_size = screen_width * screen_height * 1;
 
-        image_buf = malloc(image_size);
+	image_buf = malloc(image_size);
 
-	x = screen_width/2;
-	y = screen_width/2;
+	x = screen_width / 2;
+	y = screen_width / 2;
 
 
-        /* main loop */
+	/* main loop */
 
-        gettimeofday(&prev_time, NULL);
+	gettimeofday(&prev_time, NULL);
 
-        gen_millis=0;
+	gen_millis = 0;
 
-        for(;;) {
-                int millis;
+	for (;;) {
+		int millis;
 
-                struct timeval tv = { 0, 10000 };
+		struct timeval tv = { 0, 10000 };
 
-                if (ggiEventPoll(vis, emKeyPress|emPtrRelative, &tv)) {
-		
+		if (ggiEventPoll(vis, emKeyPress | emPtrRelative, &tv)) {
+
 			ggi_event ev;
-			int done=0;
+			int done = 0;
 
-			ggiEventRead(vis, &ev, emKeyPress|emPtrRelative);
+			ggiEventRead(vis, &ev, emKeyPress | emPtrRelative);
 
 			if (ev.any.type == evKeyPress) {
 				switch (ev.key.sym) {
-					case GIIUC_Escape:
-					case 'q': case 'Q':
-					case 'x': case 'X':
-						done=1;
-						break;
+				case GIIUC_Escape:
+				case 'q':
+				case 'Q':
+				case 'x':
+				case 'X':
+					done = 1;
+					break;
 
-					case GIIK_Pause:
-						for (;;) { }
+				case GIIK_Pause:
+					for (;;) {
+					}
 				}
 			}
 
@@ -533,34 +556,33 @@ int main(int argc, char **argv)
 			if (done) {
 				break;
 			}
-                }
+		}
 
-                /* determine time lapse */
+		/* determine time lapse */
 
-                gettimeofday(&cur_time, NULL);
+		gettimeofday(&cur_time, NULL);
 
-                millis = (cur_time.tv_sec  - prev_time.tv_sec)  * 1000
-                       + (cur_time.tv_usec - prev_time.tv_usec) / 1000;
+		millis = (cur_time.tv_sec - prev_time.tv_sec) * 1000
+		    + (cur_time.tv_usec - prev_time.tv_usec) / 1000;
 
-                prev_time = cur_time;
+		prev_time = cur_time;
 
 
 		if (use_putbox) {
-			memset(image_buf, (int)lookup[0], image_size);
+			memset(image_buf, (int) lookup[0], image_size);
 		} else {
-			memset(image_buf, (int)0,         image_size);
+			memset(image_buf, (int) 0, image_size);
 		}
 
-                update_all_textures(millis);
+		update_all_textures(millis);
 
-                update_frame();
+		update_frame();
 
-                
-                for (gen_millis += millis; 
-		     gen_millis >  gen_time;
-                     gen_millis -= gen_time) {
 
-			int disp_x = screen_width  * cluster_size / 200;
+		for (gen_millis += millis;
+		     gen_millis > gen_time; gen_millis -= gen_time) {
+
+			int disp_x = screen_width * cluster_size / 200;
 			int disp_y = screen_height * cluster_size / 141;
 
 			x += random_in_range(-disp_x, +disp_x);
@@ -579,14 +601,14 @@ int main(int argc, char **argv)
 				y -= screen_height;
 			}
 
-                        add_texture(x, y, (int)random_in_range(0, 255));
-                }
-        }
+			add_texture(x, y, (int) random_in_range(0, 255));
+		}
+	}
 
-        free_textures();
+	free_textures();
 
-        ggiClose(vis);
-        ggiExit();
+	ggiClose(vis);
+	ggiExit();
 	return 0;
 }
 
@@ -595,51 +617,51 @@ int main(int argc, char **argv)
 
 static char *banner[46] = {
 
-"..................###########....................................###########...................................",
-"..............###################...##.......................###################...##.......###################",
-"............########.......###########.....................########.......###########...........###########....",
-"..........#######.............########...................#######.............########............#########.....",
-".........######................#######..................######................#######.............#######......",
-"........######...................#####.................######...................#####.............#######......",
-".......######.....................#####...............######.....................#####............#######......",
-"......######......................#####..............######......................#####............#######......",
-".....#######.......................####.............#######.......................####............#######......",
-"....#######.........................###............#######.........................###............#######......",
-"....######..........................###............######..........................###............#######......",
-"...#######..........................###...........#######..........................###............#######......",
-"...#######...........................##...........#######...........................##............#######......",
-"..#######........................................#######..........................................#######......",
-"..#######........................................#######..........................................#######......",
-".########.......................................########..........................................#######......",
-".#######........................................#######...........................................#######......",
-".#######........................................#######...........................................#######......",
-".#######........................................#######...........................................#######......",
-"########.......................................########...........................................#######......",
-"########.......................................########...........................................#######......",
-"########..................###################..########..................###################......#######......",
-"########......................###########......########......................###########..........#######......",
-"########.......................#########.......########.......................#########...........#######......",
-"########........................########.......########........................########...........#######......",
-"########........................#######........########........................#######............#######......",
-"########........................#######........########........................#######............#######......",
-"#########.......................#######........#########.......................#######............#######......",
-".########.......................#######.........########.......................#######............#######......",
-".########.......................#######.........########.......................#######............#######......",
-".########.......................#######.........########.......................#######............#######......",
-"..########......................#######..........########......................#######............#######......",
-"..########......................#######..........########......................#######............#######......",
-"..#########.....................#######..........#########.....................#######............#######......",
-"...########.....................#######...........########.....................#######............#######......",
-"....########....................#######............########....................#######............#######......",
-"....########....................#######............########....................#######............#######......",
-".....########...................#######.............########...................#######............#######......",
-"......########..................#######..............########..................#######............#######......",
-".......########.................#######...............########.................#######............#######......",
-"........########................#######................########................#######............#######......",
-"..........########............#########..................########............#########...........#########.....",
-"............#########......##########......................#########......##########............###########....",
-"..............####################...........................####################...........###################",
-"..................############...................................############..................................",
+	"..................###########....................................###########...................................",
+	"..............###################...##.......................###################...##.......###################",
+	"............########.......###########.....................########.......###########...........###########....",
+	"..........#######.............########...................#######.............########............#########.....",
+	".........######................#######..................######................#######.............#######......",
+	"........######...................#####.................######...................#####.............#######......",
+	".......######.....................#####...............######.....................#####............#######......",
+	"......######......................#####..............######......................#####............#######......",
+	".....#######.......................####.............#######.......................####............#######......",
+	"....#######.........................###............#######.........................###............#######......",
+	"....######..........................###............######..........................###............#######......",
+	"...#######..........................###...........#######..........................###............#######......",
+	"...#######...........................##...........#######...........................##............#######......",
+	"..#######........................................#######..........................................#######......",
+	"..#######........................................#######..........................................#######......",
+	".########.......................................########..........................................#######......",
+	".#######........................................#######...........................................#######......",
+	".#######........................................#######...........................................#######......",
+	".#######........................................#######...........................................#######......",
+	"########.......................................########...........................................#######......",
+	"########.......................................########...........................................#######......",
+	"########..................###################..########..................###################......#######......",
+	"########......................###########......########......................###########..........#######......",
+	"########.......................#########.......########.......................#########...........#######......",
+	"########........................########.......########........................########...........#######......",
+	"########........................#######........########........................#######............#######......",
+	"########........................#######........########........................#######............#######......",
+	"#########.......................#######........#########.......................#######............#######......",
+	".########.......................#######.........########.......................#######............#######......",
+	".########.......................#######.........########.......................#######............#######......",
+	".########.......................#######.........########.......................#######............#######......",
+	"..########......................#######..........########......................#######............#######......",
+	"..########......................#######..........########......................#######............#######......",
+	"..#########.....................#######..........#########.....................#######............#######......",
+	"...########.....................#######...........########.....................#######............#######......",
+	"....########....................#######............########....................#######............#######......",
+	"....########....................#######............########....................#######............#######......",
+	".....########...................#######.............########...................#######............#######......",
+	"......########..................#######..............########..................#######............#######......",
+	".......########.................#######...............########.................#######............#######......",
+	"........########................#######................########................#######............#######......",
+	"..........########............#########..................########............#########...........#########.....",
+	"............#########......##########......................#########......##########............###########....",
+	"..............####################...........................####################...........###################",
+	"..................############...................................############..................................",
 
-NULL
+	NULL
 };

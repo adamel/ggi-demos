@@ -1,6 +1,6 @@
 /*
  * polar.c
- * $Id: polar.c,v 1.1.1.1 2001/08/15 06:23:14 cegger Exp $
+ * $Id: polar.c,v 1.2 2003/09/21 15:32:29 cegger Exp $
  *
  * by Steve Cheng (2000-10-15)
  *
@@ -41,7 +41,7 @@ double scale_x = 2.0;		/* pixels per unit */
 double scale_y = 2.0;
 
 double angle_start = 0;		/* lower bound for independent variable */
-double angle_stop = 16*2*M_PI;	/* upper bound for independent variable */
+double angle_stop = 16 * 2 * M_PI;	/* upper bound for independent variable */
 double angle_step = +0.001;	/* independent variable increments */
 
 
@@ -65,24 +65,24 @@ int center_y;
 static void init_visual(void)
 {
 	ggi_color col;
-	
+
 	/* GGI initialization mantra */
-	if(ggiInit() < 0) {
+	if (ggiInit() < 0) {
 		fprintf(stderr, "ggiInit() failed!\n");
 		exit(1);
 	}
 
 	/* Open default target */
 	vis = ggiOpen(NULL);
-	if(vis == NULL) {
+	if (vis == NULL) {
 		ggiPanic("Cannot open default visual!\n");
 	}
 
 	/* Set the target's default mode or whatever specified
 	 * by user in GGI_DEFMODE */
-	if(ggiSetGraphMode(vis,
-		GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0)
-	{
+	if (ggiSetGraphMode(vis,
+			    GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO,
+			    GT_AUTO) < 0) {
 		ggiPanic("Cannot set default mode!\n");
 	}
 
@@ -92,24 +92,24 @@ static void init_visual(void)
 	/* Axis at center */
 	center_x = vis_mode.virt.x / 2;
 	center_y = vis_mode.virt.y / 2;
-		
+
 	/* Ensure that we have some basic colors when we
 	 * are on a palettized mode */
 	ggiSetColorfulPalette(vis);
 
 	/* A few colors used for the graph.
 	 */
-	col.r = 0xFFFF;	/* white */
+	col.r = 0xFFFF;		/* white */
 	col.g = 0xFFFF;
 	col.b = 0xFFFF;
 	plot_pixelvalue = ggiMapColor(vis, &col);
 
-	col.r = 0x0;	/* black */
+	col.r = 0x0;		/* black */
 	col.g = 0x0;
 	col.b = 0x0;
 	background_pixelvalue = ggiMapColor(vis, &col);
 
-	col.r = 0xB000;	/* red */
+	col.r = 0xB000;		/* red */
 	col.g = 0x0;
 	col.b = 0x0;
 	axis_pixelvalue = ggiMapColor(vis, &col);
@@ -136,10 +136,9 @@ static void graph(void)
 
 	ggiSetGCForeground(vis, plot_pixelvalue);
 
-	for(angle = angle_start; angle < angle_stop; angle += angle_step)
-	{
+	for (angle = angle_start; angle < angle_stop; angle += angle_step) {
 		radius = cos(16 * angle);
-		
+
 		/* Other things you might want to try */
 		/* radius = angle/2/M_PI; */
 		/* radius = angle/2/M_PI - 4; */
@@ -167,12 +166,12 @@ static void graph(void)
 		/* radius = 10*angle*(double)random()/(double)RAND_MAX; */
 
 		/* Plot [angle,radius] */
-		x = ((radius*cos(angle)) * scale_x) + center_x;
-		y = ((radius*sin(angle)) * -scale_y) + center_y;
+		x = ((radius * cos(angle)) * scale_x) + center_x;
+		y = ((radius * sin(angle)) * -scale_y) + center_y;
 		ggiDrawPixel(vis, x, y);
 	}
 }
-	
+
 /*
  * Cleanup LibGGI.
  */
@@ -194,7 +193,7 @@ int main(int argc, char *argv[])
 		graph();
 
 		ggiGetc(vis);
-	} while(0);
+	} while (0);
 
 	deinit();
 	return 0;

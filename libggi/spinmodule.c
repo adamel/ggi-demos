@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <ggi/ggi.h>
 
-#define __C_ASM_H /* Workaround for retarded Digital Unix headers */
+#define __C_ASM_H		/* Workaround for retarded Digital Unix headers */
 #include <pthread.h>
 
 
@@ -23,7 +23,7 @@ void *module_main(ggi_visual_t myvis);
 
 void *module_main(ggi_visual_t myvis)
 {
-	int x,y,dx,dy,c,cnt;
+	int x, y, dx, dy, c, cnt;
 
 	ggi_mode mode;
 	int xmax, ymax;
@@ -34,7 +34,7 @@ void *module_main(ggi_visual_t myvis)
 	xmax = mode.virt.x;
 	ymax = mode.virt.y;
 
-	ggiSetGCForeground(myvis,0);
+	ggiSetGCForeground(myvis, 0);
 	ggiFillscreen(myvis);
 
 	/* Set a colorful palette for the tests.
@@ -45,26 +45,34 @@ void *module_main(ggi_visual_t myvis)
 	   On some fixed-palette modes the ggiSetColorfulPalette()
 	   call will fail.  We silently ignore that.
 	 */
-	 
+
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 		ggiSetColorfulPalette(myvis);
 	}
 
-	x=y=0;dx=dy=1;c=0;cnt=6000;
+	x = y = 0;
+	dx = dy = 1;
+	c = 0;
+	cnt = 6000;
 
 	do {
-		ggiSetGCForeground(myvis, (ggi_pixel)(c++));
-		ggiDrawBox(myvis,x,y,10,10);
-		ggiFlushRegion(myvis,x-1,y-1,12,12);	/* tricky - eh ?*/
+		ggiSetGCForeground(myvis, (ggi_pixel) (c++));
+		ggiDrawBox(myvis, x, y, 10, 10);
+		ggiFlushRegion(myvis, x - 1, y - 1, 12, 12);	/* tricky - eh ? */
 		usleep(10000);
-		ggiSetGCForeground(myvis,0);
-		ggiDrawBox(myvis,x,y,10,10);
-		x+=dx;y+=dy;
-		if (x+10>xmax) dx=-1;
-		if (y+10>ymax) dy=-1;
-		if (x<1) dx=1;
-		if (y<1) dy=1;
+		ggiSetGCForeground(myvis, 0);
+		ggiDrawBox(myvis, x, y, 10, 10);
+		x += dx;
+		y += dy;
+		if (x + 10 > xmax)
+			dx = -1;
+		if (y + 10 > ymax)
+			dy = -1;
+		if (x < 1)
+			dx = 1;
+		if (y < 1)
+			dy = 1;
 		pthread_testcancel();
-	} while(cnt--);
+	} while (cnt--);
 	return NULL;
 }

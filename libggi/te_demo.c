@@ -34,11 +34,11 @@
 
 #ifndef MAX
 #define MAX(a,b)  ((a) > (b) ? (a) : (b))
-#endif 
+#endif
 
 #ifndef MIN
 #define MIN(a,b)  ((a) < (b) ? (a) : (b))
-#endif 
+#endif
 
 
 static void usage(void)
@@ -53,15 +53,15 @@ static void usage(void)
 	  (strcmp(*argv, long) == 0)))
 
 int main(int argc, char **argv)
-{ 
+{
 	ggi_visual_t vis;
 
 	int x, y;
 	int w, h, hw, hh;
-	int quit=0;
+	int quit = 0;
 
 	ggi_mode mode;
-	
+
 	char *prog;
 	char *target_str = NULL;
 
@@ -69,15 +69,16 @@ int main(int argc, char **argv)
 
 	int red = 0, green = 0, blue = 0;
 
-	
+
 	/* initialize */
-	
+
 	ggiParseMode("", &mode);
 
 
 	/* handle args */
 
-	prog = *argv++; argc--;
+	prog = *argv++;
+	argc--;
 
 	while (argc > 0) {
 
@@ -90,43 +91,47 @@ int main(int argc, char **argv)
 		if (CMP_OPT("-m", "--mode", 1)) {
 
 			ggiParseMode(argv[1], &mode);
-			argv += 2; argc -= 2;
+			argv += 2;
+			argc -= 2;
 			continue;
 		}
 
 		if (CMP_OPT("-t", "--target", 1)) {
 
 			target_str = argv[1];
-			argv += 2; argc -= 2;
+			argv += 2;
+			argc -= 2;
 			continue;
 		}
-			
+
 		if (CMP_OPT("-b", "--blue", 1)) {
 
 			kind = KIND_B;
 			blue = (int) strtol(argv[1], NULL, 0);
-			argv += 2; argc -= 2;
+			argv += 2;
+			argc -= 2;
 			continue;
 		}
-			
+
 		if (CMP_OPT("-r", "--red", 1)) {
 
 			kind = KIND_R;
 			red = (int) strtol(argv[1], NULL, 0);
-			argv += 2; argc -= 2;
+			argv += 2;
+			argc -= 2;
 			continue;
 		}
-			
+
 		if (CMP_OPT("-g", "--green", 1)) {
 
 			kind = KIND_G;
 			green = (int) strtol(argv[1], NULL, 0);
-			argv += 2; argc -= 2;
+			argv += 2;
+			argc -= 2;
 			continue;
 		}
-			
-		fprintf(stderr, "te_demo: Unknown option '%s'.\n",
-			*argv);
+
+		fprintf(stderr, "te_demo: Unknown option '%s'.\n", *argv);
 		usage();
 		exit(1);
 	}
@@ -152,7 +157,7 @@ int main(int argc, char **argv)
 	if (GT_SCHEME(mode.graphtype) == GT_AUTO) {
 		mode.graphtype |= GT_TRUECOLOR;
 	}
-	
+
 	ggiCheckMode(vis, &mode);
 
 	if (ggiSetMode(vis, &mode) < 0) {
@@ -165,129 +170,153 @@ int main(int argc, char **argv)
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 		ggiSetColorfulPalette(vis);
 	}
-	
+
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
 	fprintf(stderr, "te_demo: Mode is: ");
 	ggiFPrintMode(stderr, &mode);
 	fprintf(stderr, "\n");
 
-	w = mode.virt.x & ~1;  hw = w / 2;
-	h = mode.virt.y & ~1;  hh = h / 2;
+	w = mode.virt.x & ~1;
+	hw = w / 2;
+	h = mode.virt.y & ~1;
+	hh = h / 2;
 
 	/* draw a colorful pattern */
 
-	if (kind != KIND_ALL) goto normalpat;
+	if (kind != KIND_ALL)
+		goto normalpat;
 
-	for (y=0; y < hh; y++)
-	for (x=0; x < hw; x++) {
+	for (y = 0; y < hh; y++)
+		for (x = 0; x < hw; x++) {
 
-		int xi = (hw - x - 1) * 0xffff / (hw - 1);
-		int yi = (hh - y - 1) * 0xffff / (hh - 1);
-		int zi = MAX(xi, yi);
+			int xi = (hw - x - 1) * 0xffff / (hw - 1);
+			int yi = (hh - y - 1) * 0xffff / (hh - 1);
+			int zi = MAX(xi, yi);
 
-		ggi_color R_G;
-		ggi_color R_B;
-		ggi_color G_B;
-		ggi_color B_W;
+			ggi_color R_G;
+			ggi_color R_B;
+			ggi_color G_B;
+			ggi_color B_W;
 
-		R_G.r = yi;  R_G.g = xi;  R_G.b = 0;
-		R_B.r = yi;  R_B.g = 0;   R_B.b = xi;
-		G_B.r = 0;   G_B.g = xi;  G_B.b = yi;
-		B_W.r = zi;  B_W.g = zi;  B_W.b = zi;
+			R_G.r = yi;
+			R_G.g = xi;
+			R_G.b = 0;
+			R_B.r = yi;
+			R_B.g = 0;
+			R_B.b = xi;
+			G_B.r = 0;
+			G_B.g = xi;
+			G_B.b = yi;
+			B_W.r = zi;
+			B_W.g = zi;
+			B_W.b = zi;
 
-		ggiPutPixel(vis,x,    y,    ggiMapColor(vis,&R_G));
-		ggiPutPixel(vis,w-x-1,y,    ggiMapColor(vis,&R_B));
-		ggiPutPixel(vis,x,    h-y-1,ggiMapColor(vis,&G_B));
-		ggiPutPixel(vis,w-x-1,h-y-1,ggiMapColor(vis,&B_W));
+			ggiPutPixel(vis, x, y, ggiMapColor(vis, &R_G));
+			ggiPutPixel(vis, w - x - 1, y,
+				    ggiMapColor(vis, &R_B));
+			ggiPutPixel(vis, x, h - y - 1,
+				    ggiMapColor(vis, &G_B));
+			ggiPutPixel(vis, w - x - 1, h - y - 1,
+				    ggiMapColor(vis, &B_W));
 
-		if ((x == 0) && ((y % 8) == 0)) {
-			ggiFlush(vis);
+			if ((x == 0) && ((y % 8) == 0)) {
+				ggiFlush(vis);
+			}
 		}
-	} 
-	
+
 	goto evloop;
-	
-	normalpat:
 
-	for (y=0; y < h; y++)
-	for (x=0; x < w; x++) {
+      normalpat:
 
-		int xi = x * 0xffff / (w - 1);
-		int yi = y * 0xffff / (h - 1);
+	for (y = 0; y < h; y++)
+		for (x = 0; x < w; x++) {
 
-		ggi_color col;
+			int xi = x * 0xffff / (w - 1);
+			int yi = y * 0xffff / (h - 1);
 
-		switch (kind) {
+			ggi_color col;
 
-		    case KIND_R:
-			col.r = red; col.g = yi; col.b = xi;
-			break;
-			
-		    case KIND_G:
-			col.r = xi; col.g = green; col.b = yi;
-			break;
-			
-		    case KIND_B:
-			col.r = xi; col.g = yi; col.b = blue;
-			break;
+			switch (kind) {
 
-		default:
-			break;
-		}
+			case KIND_R:
+				col.r = red;
+				col.g = yi;
+				col.b = xi;
+				break;
 
-#if 0
-		if (0) {
-			int intens, rr, gg, bb;
+			case KIND_G:
+				col.r = xi;
+				col.g = green;
+				col.b = yi;
+				break;
 
-			rr = col.r; gg = col.g; bb = col.b;
+			case KIND_B:
+				col.r = xi;
+				col.g = yi;
+				col.b = blue;
+				break;
 
-			intens = MAX(rr, MAX(gg, bb));
-
-			if (intens < 0x100) {
-				col.r = col.g = col.b = 0;
-				goto endbit;
+			default:
+				break;
 			}
 
-			rr = rr * 255 / intens;
-			gg = gg * 255 / intens;
-			bb = bb * 255 / intens;
+#if 0
+			if (0) {
+				int intens, rr, gg, bb;
 
-			col.r = rr << 8;
-			col.g = gg << 8;
-			col.b = bb << 8;
+				rr = col.r;
+				gg = col.g;
+				bb = col.b;
 
-			endbit:
-		}
+				intens = MAX(rr, MAX(gg, bb));
+
+				if (intens < 0x100) {
+					col.r = col.g = col.b = 0;
+					goto endbit;
+				}
+
+				rr = rr * 255 / intens;
+				gg = gg * 255 / intens;
+				bb = bb * 255 / intens;
+
+				col.r = rr << 8;
+				col.g = gg << 8;
+				col.b = bb << 8;
+
+			      endbit:
+			}
 #endif
 
-		ggiPutPixel(vis, x, y, ggiMapColor(vis, &col));
+			ggiPutPixel(vis, x, y, ggiMapColor(vis, &col));
 
-		if ((x == 0) && ((y % 8) == 0)) {
-			ggiFlush(vis);
+			if ((x == 0) && ((y % 8) == 0)) {
+				ggiFlush(vis);
+			}
 		}
-	} 
 
-	evloop:
+      evloop:
 
 	ggiFlush(vis);
 
-	while (! quit) {
+	while (!quit) {
 
 		int sym = ggiGetc(vis);
 
 		switch (sym) {
-			case 'q': case 'Q':
-			case 'x': case 'X':
-			case '\033':
-				quit = 1;
-				break;
+		case 'q':
+		case 'Q':
+		case 'x':
+		case 'X':
+		case '\033':
+			quit = 1;
+			break;
 
-			default:
-				printf("Key sym=0x%04x.\n", sym);
+		default:
+			printf("Key sym=0x%04x.\n", sym);
 		}
 	}
-		
+
 	ggiClose(vis);
 	ggiExit();
 
