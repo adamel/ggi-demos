@@ -36,7 +36,7 @@
                      
 /* In case we were called with wrong parameters, give an explanation.
  */
-void usage(const char *prog)
+static void usage(const char *prog)
 {
 	fprintf(stderr, "Usage:\n\n"
 		        "%s [<xsize>x<ysize>[#<virtx>x<virty>]"
@@ -137,7 +137,7 @@ int main(int argc, char **argv)
 	}
 	
 	/* Set up the random number generator. */
-	srandom(time(NULL));
+	srandom((unsigned long)time(NULL));
 
 	for(x=0;x<NUMSHMEM;x++)
 	{

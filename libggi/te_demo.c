@@ -231,6 +231,9 @@ int main(int argc, char **argv)
 		    case KIND_B:
 			col.r = xi; col.g = yi; col.b = blue;
 			break;
+
+		default:
+			break;
 		}
 
 #if 0
