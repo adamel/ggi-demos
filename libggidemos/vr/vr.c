@@ -1,5 +1,5 @@
 /*
- * vr.c - (c) 1998 Andreas Beck   andreas.beck@ggi-project.org
+ * vr.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
  *   for any purpose. It comes without any kind of warranty, either
