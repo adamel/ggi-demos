@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.1 1999/06/16 22:33:40 marcus Exp $
+dnl $Id: configure.in,v 1.1 1999/06/21 22:50:17 marcus Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -18,7 +18,6 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 edemo_conffile="libedemo.conf"
-DLLEXT="so"
 
 use_debug="yes"
 
@@ -103,6 +102,10 @@ dnl Check if the compiler supports inlining. If it does define 'inline' to
 dnl the apropriate keyword, otherwise define it to empty.
 AC_C_INLINE
 
+dnl Check for the extension of shared libraries (excluding the dot) and
+dnl put it in the @DLLEXT@ Makefile variable.
+GGI_DLLEXT
+
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -181,8 +184,6 @@ fi
 
 dnl ========================================================================
 dnl Write output
-
-AC_SUBST(DLLEXT)
 
 AC_SUBST(DISPLAYSUBDIRS)
 
