@@ -65,6 +65,59 @@ void usage(const char *prog)
 	exit(1);
 }
 
+/* Palette helper function
+ */
+static void Setup_Palette(ggi_visual_t vis, ggi_color *palette)
+{
+	ggi_mode mode;
+
+	int depth, numcols;
+
+	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+	ggi_color white  = { 0xffff, 0xffff, 0xffff };
+	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+
+
+	ggiGetMode(vis, &mode);
+
+	depth = GT_DEPTH(mode.graphtype);
+	numcols = 1 << depth;
+
+	if (depth < 3) {
+
+		palette[0] = black;
+		palette[1] = white;
+		palette[2] = blue;
+		palette[3] = yellow;
+
+	} else {
+		int i;
+
+		int rnum = (depth+1) / 3;
+		int gnum = (depth+2) / 3;
+		int bnum = (depth)   / 3;
+
+		int rmask = (1 << rnum) - 1;
+		int gmask = (1 << gnum) - 1;
+		int bmask = (1 << bnum) - 1;
+
+		for (i=0; i < numcols; i++) {
+
+			int j=i, r, g, b;
+			
+			b = j & bmask;  j >>= bnum;
+			g = j & gmask;  j >>= gnum;
+			r = j & rmask;
+
+			palette[i].r = r * 0xffff / rmask;
+			palette[i].g = g * 0xffff / gmask;
+			palette[i].b = b * 0xffff / bmask;
+		}
+        }
+
+        ggiSetPalette(vis, 0, numcols, palette);
+}
 
 typedef double Matrix3D[3][3];
 typedef double Vector3D[3];
@@ -152,7 +205,7 @@ Matrix3D	speed={
 	{0.0,0.0,1.0}
 };
 
-int SetColPat(int posx,int posy,struct texture *file)
+ggi_pixel inline SetColPat(int posx,int posy,struct texture *file)
 {
 	ggi_color hlpmap;
 	ggi_pixel pixel;
@@ -160,22 +213,29 @@ int SetColPat(int posx,int posy,struct texture *file)
 #if 0
 	ggiGetPixel(file->vis,posx,posy,&pixel);
 	ggiUnmapPixel(file->vis,pixel,&hlpmap);
-	ggiSetGCForeground(vis,ggiMapColor(vis, &hlpmap));
+	return ggiMapColor(vis, &hlpmap);
 #else
 	ggiGetPixel(file->vis,posx,posy,&pixel);
-	ggiSetGCForeground(vis,pixel);
 	return pixel;
 #endif
 }
 
 #define FP_SHIFT	(16)
 #define FP_ZERO		(0x00000000)
+#define FP_HALF		(0x00008000)
 
 /* Fourth try. Use scanline technique
  */
+#if 1
 void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct texture *file,int transp)
 {
 	int miny,maxy,xx,patxadd,patyadd;
+#else
+void doblit(double x1,double y1,double xstepx,double xstepy,double ystepx,double ystepy,struct texture *file,int transp)
+{
+	double miny,maxy,xx,patxadd,patyadd;
+#endif
+	ggi_pixel pixel;
 	
 	struct {
 		int xpos,patx,paty;
@@ -199,7 +259,7 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 		
 		if (xstepy && ( ( 0<=miny && miny<=xstepy) ||
 				( 0>=miny && miny>=xstepy) ) ) {
-			hlp.patx=(file->filex-1)*miny/xstepy;
+			hlp.patx=((int)((file->filex-1)*miny/xstepy))<<FP_SHIFT;
 			hlp.paty=FP_ZERO;
 			hlp.xpos=x1 + xstepx*miny/xstepy;
 			if (hlp.xpos<min.xpos) min=hlp;
@@ -209,15 +269,15 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 		if (ystepy && ( ( 0<=miny && miny<=ystepy) ||
 				( 0>=miny && miny>=ystepy) ) ) {
 			hlp.patx=FP_ZERO;
-			hlp.paty=(file->filey-1)*miny/ystepy;
+			hlp.paty=((int)((file->filey-1)*miny/ystepy))<<FP_SHIFT;
 			hlp.xpos=x1 + ystepx*miny/ystepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
 		}
 		if (xstepy && ( ( 0<=miny-ystepy && miny-ystepy<=xstepy) ||
 				( 0>=miny-ystepy && miny-ystepy>=xstepy) ) ) {
-			hlp.patx=(file->filex-1)*(miny-ystepy)/xstepy;
-			hlp.paty=file->filey-1;
+			hlp.patx=((int)((file->filex-1)*(miny-ystepy)/xstepy))<<FP_SHIFT;
+			hlp.paty=(file->filey-1)<<FP_SHIFT;
 			hlp.xpos=x1 + ystepx + xstepx*(miny-ystepy)/xstepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
@@ -225,8 +285,8 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 
 		if (ystepy && ( ( 0<=miny-xstepy && miny-xstepy<=ystepy) ||
 				( 0>=miny-xstepy && miny-xstepy>=ystepy) ) ) {
-			hlp.patx=file->filex-1;
-			hlp.paty=(file->filey-1)*(miny-xstepy)/ystepy;
+			hlp.patx=(file->filex-1)<<FP_SHIFT;
+			hlp.paty=((int)((file->filey-1)*(miny-xstepy)/ystepy))<<FP_SHIFT;
 			hlp.xpos=x1 + xstepx + ystepx*(miny-xstepy)/ystepy;
 			if (hlp.xpos<min.xpos) min=hlp;
 			if (hlp.xpos>max.xpos) max=hlp;
@@ -236,20 +296,20 @@ void doblit(int x1,int y1,int xstepx,int xstepy,int ystepx,int ystepy,struct tex
 		if (min.xpos>=vissizex) continue;
 
 		if (min.xpos==max.xpos) {
-			if (SetColPat(min.patx,min.paty,file) || !transp)
-				ggiDrawPixel(vis,min.xpos,y1);
+			if ((pixel=SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file)) || !transp)
+				ggiPutPixel(vis,min.xpos,y1,pixel);
 		} else {
-			patxadd=((max.patx-min.patx)<<FP_SHIFT)/(xx=(max.xpos-min.xpos));
-			patyadd=((max.paty-min.paty)<<FP_SHIFT)/xx;
-			min.patx<<=FP_SHIFT;
-			min.paty<<=FP_SHIFT;
+			patxadd=(max.patx-min.patx)/(xx=(max.xpos-min.xpos));
+			patyadd=(max.paty-min.paty)/xx;
+			min.patx+=FP_HALF;
+			min.paty+=FP_HALF;
 			for(xx=min.xpos;xx<=max.xpos;xx++,
 						min.patx+=patxadd,
 						min.paty+=patyadd) {
 				if (xx<0) continue;
 				if (xx>vissizex) break;
-				if (SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file)||!transp)
-					ggiDrawPixel(vis,xx,y1);
+				if ((pixel=SetColPat((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),file))||!transp)
+					ggiPutPixel(vis,xx,y1,pixel);
 			}
 		}
 	}
