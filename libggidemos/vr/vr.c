@@ -272,12 +272,12 @@ int main(int argc,char *argv[])
   }
   
   if ( ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO) )
-    ggiPanic(vis,"Defaultmode not available. Patch me !\n");
+    ggiPanic("Defaultmode not available. Patch me !\n");
 
   ggiSetFlags(vis, GGIFLAG_ASYNC);
   ggiGetMode(vis, &mode);
   if(mode.virt.x < 320 || mode.virt.y < 200)
-    ggiPanic(vis,"Defaultmode too small!\n");
+    ggiPanic("Defaultmode too small!\n");
   xh=yh=0.0;
 
   strcpy(file,argv[1]);strcat(file,".col");
