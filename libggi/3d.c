@@ -14,6 +14,7 @@
 
 /* Include the necessary headers used for e.g. error-reporting.
  */
+#include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,9 +34,36 @@
 
 /* We do shm here !
  */
+#ifdef HAVE_SYS_IPC_H
 #include <sys/ipc.h>
+#endif
+
+#ifdef HAVE_SYS_SHM_H
+
 #include <sys/shm.h>
-#include <signal.h>
+
+#elif defined(HAVE_WINDOWS_H)
+
+/* Very rudimentary mapping from unix shm api to win32 file mapping api */
+
+#include <windows.h>
+
+#define shmget(key, size, shmflg) \
+    (int)CreateFileMapping( \
+	INVALID_HANDLE_VALUE, \
+	NULL, \
+	PAGE_READWRITE | SEC_COMMIT, \
+	0, /* size not larger than 2^32, I hope. */ \
+	size, \
+	key)
+#define shmat(shmid, shmaddr, shmflg) \
+	MapViewOfFile((HANDLE)shmid, FILE_MAP_WRITE, 0, 0, 0)
+#define shmdt(shmaddr) \
+	UnmapViewOfFile(shmaddr)
+#define shmctl(shmid, cmd, buf) \
+	CloseHandle((HANDLE)shmid)
+
+#endif /* HAVE_SYS_SHM_H */
 
 ggi_visual_t vis;
 int vissizex, vissizey;
@@ -234,19 +262,19 @@ static ggi_pixel inline SetColPat(int posx, int posy, struct texture *file)
 #endif
 }
 
-#define FP_SHIFT	(16)
-#define FP_ZERO		(0x00000000)
-#define FP_HALF		(0x00008000)
+#define FIX_SHIFT	(16)
+#define FIX_ZERO	(0x00000000)
+#define FIX_HALF	(0x00008000)
 
 /* Fourth try. Use scanline technique
  */
 #if 1
-static void doblit(int _x1, int _y1, int xstepx, int xstepy, int ystepx,
+static void doblit(int x, int y, int xstepx, int xstepy, int ystepx,
 		   int ystepy, struct texture *file, int transp)
 {
 	int miny, maxy, xx, patxadd, patyadd;
 #else
-static void doblit(double _x1, double _y1, double xstepx, double xstepy,
+static void doblit(double x, double y, double xstepx, double xstepy,
 		   double ystepx, double ystepy, struct texture *file,
 		   int transp)
 {
@@ -276,7 +304,7 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 		maxy = ystepy + xstepy;
 
 	ggiSetGCForeground(vis, white_pix);
-	for (_y1 += miny; miny <= maxy; miny++, _y1++) {
+	for (y += miny; miny <= maxy; miny++, y++) {
 		min.xpos = 1000000000;
 		max.xpos = -1000000000;
 
@@ -284,9 +312,9 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 			       (0 >= miny && miny >= xstepy))) {
 			hlp.patx =
 			    ((int) ((file->filex - 1) * miny / xstepy)) <<
-			    FP_SHIFT;
-			hlp.paty = FP_ZERO;
-			hlp.xpos = _x1 + xstepx * miny / xstepy;
+			    FIX_SHIFT;
+			hlp.paty = FIX_ZERO;
+			hlp.xpos = x + xstepx * miny / xstepy;
 			if (hlp.xpos < min.xpos)
 				min = hlp;
 			if (hlp.xpos > max.xpos)
@@ -295,11 +323,11 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 
 		if (ystepy && ((0 <= miny && miny <= ystepy) ||
 			       (0 >= miny && miny >= ystepy))) {
-			hlp.patx = FP_ZERO;
+			hlp.patx = FIX_ZERO;
 			hlp.paty =
 			    ((int) ((file->filey - 1) * miny / ystepy)) <<
-			    FP_SHIFT;
-			hlp.xpos = _x1 + ystepx * miny / ystepy;
+			    FIX_SHIFT;
+			hlp.xpos = x + ystepx * miny / ystepy;
 			if (hlp.xpos < min.xpos)
 				min = hlp;
 			if (hlp.xpos > max.xpos)
@@ -313,10 +341,10 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 			    ((int)
 			     ((file->filex - 1) * (miny -
 						   ystepy) /
-			      xstepy)) << FP_SHIFT;
-			hlp.paty = (file->filey - 1) << FP_SHIFT;
+			      xstepy)) << FIX_SHIFT;
+			hlp.paty = (file->filey - 1) << FIX_SHIFT;
 			hlp.xpos =
-			    _x1 + ystepx + xstepx * (miny -
+			    x + ystepx + xstepx * (miny -
 						     ystepy) / xstepy;
 			if (hlp.xpos < min.xpos)
 				min = hlp;
@@ -328,14 +356,14 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 		    && ((0 <= miny - xstepy && miny - xstepy <= ystepy)
 			|| (0 >= miny - xstepy
 			    && miny - xstepy >= ystepy))) {
-			hlp.patx = (file->filex - 1) << FP_SHIFT;
+			hlp.patx = (file->filex - 1) << FIX_SHIFT;
 			hlp.paty =
 			    ((int)
 			     ((file->filey - 1) * (miny -
 						   xstepy) /
-			      ystepy)) << FP_SHIFT;
+			      ystepy)) << FIX_SHIFT;
 			hlp.xpos =
-			    _x1 + xstepx + ystepx * (miny -
+			    x + xstepx + ystepx * (miny -
 						     xstepy) / ystepy;
 			if (hlp.xpos < min.xpos)
 				min = hlp;
@@ -350,17 +378,17 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 
 		if (min.xpos == max.xpos) {
 			if ((pixel =
-			     SetColPat((min.patx >> FP_SHIFT),
-				       (min.paty >> FP_SHIFT), file))
+			     SetColPat((min.patx >> FIX_SHIFT),
+				       (min.paty >> FIX_SHIFT), file))
 			    || !transp)
-				ggiPutPixel(vis, min.xpos, _y1, pixel);
+				ggiPutPixel(vis, min.xpos, y, pixel);
 		} else {
 			patxadd = (max.patx - min.patx) / (xx =
 							   (max.xpos -
 							    min.xpos + 1));
 			patyadd = (max.paty - min.paty) / xx;
-			min.patx += FP_HALF;
-			min.paty += FP_HALF;
+			min.patx += FIX_HALF;
+			min.paty += FIX_HALF;
 			for (xx = min.xpos; xx <= max.xpos; xx++,
 			     min.patx += patxadd, min.paty += patyadd) {
 				if (xx < 0)
@@ -368,10 +396,10 @@ static void doblit(double _x1, double _y1, double xstepx, double xstepy,
 				if (xx > vissizex)
 					break;
 				if ((pixel =
-				     SetColPat((min.patx >> FP_SHIFT),
-					       (min.paty >> FP_SHIFT),
+				     SetColPat((min.patx >> FIX_SHIFT),
+					       (min.paty >> FIX_SHIFT),
 					       file)) || !transp)
-					ggiPutPixel(vis, xx, _y1, pixel);
+					ggiPutPixel(vis, xx, y, pixel);
 			}
 		}
 	}
@@ -529,6 +557,7 @@ static void highlight_face(int active_face)
 
 static int spawn_bg(char *what)
 {
+#ifdef HAVE_FORK
 	int pid;
 
 	pid = fork();
@@ -539,7 +568,48 @@ static int spawn_bg(char *what)
 		exit(127);
 	} else
 		return pid;
+#elif defined(HAVE_WINDOWS_H)
+	STARTUPINFO si;
+	PROCESS_INFORMATION pi;
+
+	si.cb = sizeof(si);
+	si.lpReserved = NULL;
+	si.lpDesktop = NULL;
+	si.lpTitle = NULL;
+	si.dwFlags = 0;
+	si.cbReserved2 = 0;
+	si.lpReserved2 = NULL;
+
+	if(CreateProcess(
+		what,
+		NULL,
+		NULL,
+		NULL,
+		TRUE,
+		NORMAL_PRIORITY_CLASS,
+		NULL,
+		NULL,
+		&si,
+		&pi))
+		return (int)pi.hProcess;
+	else
+		return 0;
+#endif
 }
+
+#if defined(HAVE_SYS_SHM_H)
+#elif defined(HAVE_WINDOWS_H)
+static const char *ftok(const char *pathname, int id)
+{
+	static char object[MAX_PATH+50];
+	char *ptr;
+	sprintf(object, "ggi-display-memory-shm:%s:%d", pathname, id);
+	ptr = object;
+	while((ptr = strchr(ptr, '\\')) != NULL)
+		*ptr++ = '/';
+	return object;
+}
+#endif
 
 int main(int argc, char **argv)
 {
@@ -552,7 +622,7 @@ int main(int argc, char **argv)
 	ggi_color map;		/* Helper for color mapping */
 
 	ggi_graphtype type;	/* graphics type */
-	int depth;		/* bit depth */
+	int bitsize;		/* bit size */
 
 	int err, x;		/* counters and other helpers. */
 
@@ -648,7 +718,7 @@ int main(int argc, char **argv)
 	vissizey = mode.visible.y;
 	slavesizex = mode.visible.x / 2;
 	slavesizey = mode.visible.y / 2;
-	depth = GT_DEPTH(mode.graphtype);
+	bitsize = GT_SIZE(mode.graphtype);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 		ggiSetColorfulPalette(vis);
@@ -693,7 +763,7 @@ int main(int argc, char **argv)
 		submode[x].virt.y = slavesizey;
 
 		memlen =
-		    submode[x].virt.x * submode[x].virt.y * ((depth + 7) /
+		    submode[x].virt.x * submode[x].virt.y * ((bitsize + 7) /
 							     8) +
 		    64 * 1024;
 		/* Add some slack for the -input queues */
@@ -729,23 +799,35 @@ int main(int argc, char **argv)
 		cubesides[x].texture.filex = submode[x].visible.x;
 		cubesides[x].texture.filey = submode[x].visible.y;
 
+#ifdef HAVE_SETENV
 		sprintf(text, "display-memory:-input:keyfile:%d:%d:%s",
 			memlen, x, "/dev/null");
 		setenv("GGI_DISPLAY", text, 1);
 		ggiSPrintMode(text, &submode[x]);
 		setenv("GGI_DEFMODE", text, 1);
+#elif defined(HAVE_PUTENV)
+		sprintf(text, "GGI_DISPLAY=display-memory:-input:keyfile:%d:%d:%s",
+			memlen, x, "/dev/null");
+		putenv(text);
+		strcpy(text, "GGI_DEFMODE=");
+		ggiSPrintMode(text + strlen(text), &submode[x]);
+		putenv(text);
+#endif
 		if (progarg < argc) {
 			printf("face %d execing: %s\n", x, argv[progarg]);
 			cubesides[x].texture.pid =
 			    spawn_bg(argv[progarg++]);
 		} else {
-			printf("GGI_DEFMODE=\"%s\"\n", text);
+			printf("GGI_DEFMODE=");
+			ggiPrintMode(&submode[x]);
+			printf("\n");
 			sprintf(text,
 				"display-memory:-input:keyfile:%d:%d:%s",
 				memlen, x, "/dev/null");
 			printf("GGI_DISPLAY=%s\n", text);
 		}
 	}
+	fflush(stdout);
 
 	{
 		ggi_color black_col = { 0x0000, 0x0000, 0x0000 };
@@ -755,7 +837,7 @@ int main(int argc, char **argv)
 		ggiSetGCBackground(memvis[0],
 				   ggiMapColor(memvis[0], &black_col));
 		ggiPuts(memvis[0], 0, 0, "Keyboard:");
-		ggiPuts(memvis[0], 0, 10, "#: Got to Cube control");
+		ggiPuts(memvis[0], 0, 10, "#: Go to Cube control");
 		ggiPuts(memvis[0], 0, 20, "Cursor,Home,End: Rotate");
 		ggiPuts(memvis[0], 0, 30, "PgUp/PgDown    : Resize");
 		ggiPuts(memvis[0], 0, 40, "q: quit s:stop b:backfaces");
@@ -1039,8 +1121,13 @@ int main(int argc, char **argv)
 	}
 
 	for (x = 0; x < 6; x++) {
+#ifdef HAVE_KILL
 		if (cubesides[x].texture.pid > 0)
 			kill(cubesides[x].texture.pid, SIGHUP);
+#elif defined(HAVE_WINDOWS_H)
+		if (cubesides[x].texture.pid != 0)
+			TerminateProcess((HANDLE)cubesides[x].texture.pid, 1);
+#endif
 		ggiClose(memvis[x]);
 
 		/* this makes the memory detach when all programs using this memory
