@@ -736,7 +736,7 @@ int main(int argc, char **argv)
 					if (event.key.sym=='#') is_escape=1;
 					else {
 						sendit:
-						giiEventSend(ggiJoinInputs(memvis[active_face],NULL),&event);
+						ggiEventSend(memvis[active_face], &event);
 						is_escape=0;continue;
 					}
 				} else {
@@ -841,7 +841,7 @@ int main(int argc, char **argv)
 					}
 				}
 			} else {
-				giiEventSend(ggiJoinInputs(memvis[active_face],NULL),&event);
+				ggiEventSend(memvis[active_face], &event);
 			}
 		}
 		ggiSetDisplayFrame(vis,frame);
