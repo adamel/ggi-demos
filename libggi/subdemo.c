@@ -22,6 +22,7 @@
 /* Include the LibGGI declarations.
  */
 #include <ggi/ggi.h>
+#include <ggi/gg.h>
 
 /* We are (not:-) running on a single primary visual which is made accessible
  * globally so subroutines like "waitabit" can access it.
@@ -144,7 +145,7 @@ int main(int argc,char **argv)
 	/* Now for the real fun. We will start two bouncing boxes inside two subvisuals later.
 	 * The program doing the rendering is external. This is the dlopen handle to it.
 	 */
-	void *spinner_dlhand;
+	gg_module spinner_dlhand;
 
 	/* And that's the function we import from there.
 	 */
@@ -164,11 +165,12 @@ int main(int argc,char **argv)
 #ifndef RTLD_NOW
 #define RTLD_NOW RTLD_LAZY
 #endif
-	spinner_dlhand=dlopen("./spinmodule.so",RTLD_NOW);
-	if (spinner_dlhand)
-		modulemain=dlsym(spinner_dlhand,"module_main");
-	else
-		modulemain=NULL;
+	spinner_dlhand = ggLoadModule("./spinmodule.so", RTLD_NOW);
+	if (spinner_dlhand) {
+		modulemain = ggGetSymbolAddress(spinner_dlhand, "module_main");
+	} else {
+		modulemain = NULL;
+	}
 
 	/* Initialize the GGI library. This must be called before any other 
 	 * GGI function. Otherwise behaviour is undefined.
@@ -783,7 +785,7 @@ waitabit();
 	}
 
 	if (spinner_dlhand)
-		dlclose(spinner_dlhand);
+		ggFreeModule(spinner_dlhand);
 
 	/* O.K. - all done. we will now cleanly shut down LibGGI.
 	 */

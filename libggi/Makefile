@@ -10,7 +10,7 @@ all:	3d alpha_ggis subdemo spinmodule.so dots giidemo rds mandel testpattern pol
 alpha_ggis:	alpha_ggis.o
 
 subdemo:	subdemo.o
-	$(CC) -o subdemo subdemo.o $(LDFLAGS) -lpthread 
+	$(CC) -o subdemo subdemo.o $(LDFLAGS) -lpthread -lgg
 
 spinmodule.so:	spinmodule.c
 	gcc $(CFLAGS) -fPIC -shared -o spinmodule.so spinmodule.c
