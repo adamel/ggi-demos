@@ -1,0 +1,12 @@
+# Mapping file for suggest-strings to libraries
+.root: @ggi_libdir@/ggi/edemo
+#
+# suggest_name			library_name			versions
+# ------------			------------------------	--------
+# Displays
+
+display-x-edemo			display/X-edemo.@DLLEXT@
+# Using the same sublib for more than one target is OK if you know what
+# you are doing.
+display-xlib-edemo		display/X-edemo.@DLLEXT@
+display-my-edemo		display/my-edemo.@DLLEXT@
