@@ -502,12 +502,6 @@ int main(int argc, char **argv)
 		return 1;	/* Tell the user how to call and fail. */
 	}
 
-	/* Allocate space for the shmem visuals. */
-	for(x=0;x<6;x++)
-	{
-		shmid[x]=shmget(ftok("/dev/null",'0'+x), 1024*1024*3, IPC_CREAT|0666);
-		printf("shmid[%d]=%d\n",x,shmid[x]);
-	}
 
 	/* Open up GGI and a visual.
 	 */
@@ -576,19 +570,13 @@ int main(int argc, char **argv)
 	for(x=0;x<6;x++)
 	{
 		char text[1024];
-		/* Open a shared "memory-visual" which is simply a simulated 
-		 * display in shared memory.
+		int memlen;
+
+		/* First check for arguments.
 		 */
-		sprintf(text,"display-memory:-input:shmid:%d",shmid[x]);
-
-		if ((memvis[x]=ggiOpen(text, NULL)) == NULL) {
-			ggiPanic("Ouch - can't open the shmem target %d !",x);
-		}
-
 		if (progarg<argc && argv[progarg][0]=='-') {
 			/* We have an option */
-			sscanf(argv[progarg]+1,"%d,%d",&slavesizex,&slavesizey);
-			printf("Setsize: %d x %d\n",slavesizex,slavesizey);
+			sscanf(argv[progarg]+1,"%dx%d",&slavesizex,&slavesizey);
 			progarg++;
 		}
 		submode[x]=mode;
@@ -597,6 +585,21 @@ int main(int argc, char **argv)
 		submode[x].visible.y=slavesizey;
 		submode[x].virt.x   =slavesizex;
 		submode[x].virt.y   =slavesizey;
+		
+		memlen=submode[x].virt.x*submode[x].virt.y*((depth+7)/8)+64*1024;
+		/* Add some slack for the -input queues */
+
+		/* Allocate space for the shmem visuals. */
+		shmid[x]=shmget(ftok("/dev/null",'0'+x), memlen, IPC_CREAT|0666);
+
+		/* Open a shared "memory-visual" which is simply a simulated 
+		 * display in shared memory.
+		 */
+		sprintf(text,"display-memory:-input:shmid:%d",shmid[x]);
+
+		if ((memvis[x]=ggiOpen(text, NULL)) == NULL) {
+			ggiPanic("Ouch - can't open the shmem target %d !",x);
+		}
 
 		err=ggiSetMode(memvis[x],&submode[x]);
 		
@@ -611,7 +614,7 @@ int main(int argc, char **argv)
 		cubesides[x].texture.filex=submode[x].visible.x;
 		cubesides[x].texture.filey=submode[x].visible.y;
 
-		sprintf(text,"display-memory:-input:keyfile:%d:%d:%s",1024*1024,x,"/dev/null");
+		sprintf(text,"display-memory:-input:keyfile:%d:%d:%s",memlen,x,"/dev/null");
 		printf("GGI_DISPLAY=%s\n",text);
 		setenv("GGI_DISPLAY",text,1);
 		ggiSPrintMode(text,&submode[x]);
@@ -640,6 +643,10 @@ int main(int argc, char **argv)
 	noquit=1;
 	is_escape=0;
 	clk=clock();
+	stop_speed();
+	scale(vissizey/150.0/1.10*0.5);	/* Scale to 50% of screen */
+	Matrix_times_Matrix((double *)current,(double *)speed);
+	stop_speed();
 	turn_add(0,2,-M_PI/180.0);
 	turn_add(0,1,-M_PI/180.0);
 	turn_add(2,1,-M_PI/180.0);
