@@ -4,12 +4,15 @@ WARNINGS = -Wall -Wpointer-arith -Wsign-compare -Wswitch -Wconversion -Wshadow -
 CFLAGS = -O2 $(WARNINGS) $(INCLUDES) $(PGFLAGS) -D_REENTRANT
 LDFLAGS = $(LIBS) -lggi -lm $(PGFLAGS)
 
-PROGRAMS = 3d alpha_ggis subdemo spinmodule.so dots giidemo rds mandel testpattern polar
+PROGRAMS = 3d alpha_ggis dots ggibench giidemo mandel polar rds subdemo spinmodule.so testpattern
 all: $(PROGRAMS)
 
 3d:	3d.o
 
 alpha_ggis:	alpha_ggis.o
+
+giidemo:	giidemo.o
+	$(CC) -o giidemo giidemo.o $(LDFLAGS) -lgii
 
 subdemo:	subdemo.o
 	$(CC) -o subdemo subdemo.o $(LDFLAGS) -lpthread -lgg
