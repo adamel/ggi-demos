@@ -675,7 +675,7 @@ int main(int argc, char **argv)
 
 	for (x = 0; x < 6; x++) {
 		char text[1024];
-		size_t memlen;
+		int memlen;
 
 		/* First check for arguments.
 		 */
