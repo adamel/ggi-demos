@@ -1,6 +1,6 @@
 
 PGFLAGS=#-pg
-CFLAGS=-Wall -O2 -pedantic $(PGFLAGS)
+CFLAGS=-Wall -O2 -pedantic $(PGFLAGS) -D_REENTRANT
 LDFLAGS=-lggi -lm $(PGFLAGS)
 
 all:	3d alpha_ggis subdemo spinmodule.so dots
