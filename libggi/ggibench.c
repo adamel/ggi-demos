@@ -91,12 +91,12 @@ int main(int argc, char *argv[])
 	ggiFlush(vis); \
 	\
 	setup_##f(vis); \
-	gettimeofday(&start, 0); \
+	ggCurTime(&start); \
 	do { \
 	\
 		bench_##f(vis); \
 		ops++; \
-		gettimeofday(&finish, 0); \
+		ggCurTime(&finish); \
 	} while (time_delta(start,finish) < length); \
 	\
 	ops_per_sec = ((double)ops) / time_delta(start, finish); \

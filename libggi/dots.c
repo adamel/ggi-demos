@@ -206,7 +206,7 @@ int main(int argc,char *argv[]) {
 
   memset(Particles, 0, sizeof(Particles[0])*NUMPARTICLES);
 
-  gettimeofday(&start_time, NULL);
+  ggCurTime(&start_time);
 
   while (! ggiKbhit(vis)) {
 
@@ -260,7 +260,7 @@ int main(int argc,char *argv[]) {
   ggiClose(vis);
   ggiExit();
 
-  gettimeofday(&end_time, NULL);
+  ggCurTime(&end_time);
   total_time = TimeDiff(start_time, end_time);
 
   printf("Time: %.2f s  Frames: %d  FPS: %.2f  TPF: %.2f ms\n", 
