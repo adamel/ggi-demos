@@ -14,8 +14,9 @@ libspinmodule_la_LIBADD = -lggi
 
 libspinmodule_la_SOURCES = spinmodule.c
 
-libspinmodule_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 \
-	-no-undefined -export-symbols $(srcdir)/EXPSYMS_spinmodule
+libspinmodule_la_LDFLAGS = ${extra_libraries} -module		\
+		-avoid-version -no-undefined -export-symbols	\
+		${srcdir}/EXPSYMS_spinmodule
 
 spinmodule.so$(EXEEXT):
 	cp ./.libs/libspinmodule.so .
