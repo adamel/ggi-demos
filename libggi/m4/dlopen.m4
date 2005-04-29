@@ -29,7 +29,7 @@ case "${host}" in
 	fi
 
 	if test "x$ac_cv_func_dlopen" = "xyes"; then
-		AC_DEFINE(HAVE_DLOPEN, 1,
+		AC_DEFINE([HAVE_DLOPEN], [1],
 			  [Define if your system has dlopen])
 	fi
 	;;
