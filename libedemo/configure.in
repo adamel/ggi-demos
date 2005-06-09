@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.23 2004/11/16 07:52:52 cegger Exp $
+dnl $Id: configure.in,v 1.24 2005/04/29 08:29:28 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -188,6 +188,7 @@ if test "$ac_cv_c_compiler_gnu" = "yes"; then
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+    CFLAGS="$CFLAGS -Wuninitialized -Wcast-qual -Wwrite-strings"
     if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
       CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
     fi
