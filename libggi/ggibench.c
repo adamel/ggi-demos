@@ -253,7 +253,7 @@ void bench_drawbox(ggi_visual_t vis)
 void setup_copybox(ggi_visual_t vis) 
 {
 	unsigned int x = 0, y = 0;
-	unsigned char *colors = (unsigned char*)ggi_logo.pixel_data;
+	unsigned const char *colors = (unsigned const char*)ggi_logo.pixel_data;
 	ggi_color color;
 	
 	color.a = 0xFFFF;
