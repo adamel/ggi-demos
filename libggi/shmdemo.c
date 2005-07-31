@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: shmdemo.c,v 1.4 2004/09/18 12:45:48 cegger Exp $
  * shmdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a 
@@ -323,6 +323,7 @@ int main(int argc, char **argv)
 	scrstate.wantcons = -1;
 	scrstate.keeprunning = 1;
 	scrstate.is_escape = 0;
+	scrstate.position = 0;
 	while (scrstate.keeprunning) {
 		struct timeval t = { 0, 50000 };
 
