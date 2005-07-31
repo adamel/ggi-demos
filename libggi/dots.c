@@ -1,4 +1,4 @@
-/* $Id: dots.c,v 1.5 2004/09/18 12:45:48 cegger Exp $ */
+/* $Id: dots.c,v 1.6 2005/07/31 08:09:48 cegger Exp $ */
 //=-- Dots.c - Fun with flying dots... ---------------------------------------=
 //
 //  A bunch of neeto flying dots.  A cool LibGGI demo.
@@ -180,11 +180,11 @@ int main(int argc,char *argv[]) {
   if (argc>=1) { NUMSTREAMS  =atoi(*argv); argv++; argc--; }
   if (argc>=1) { DOTDENSITY  =atoi(*argv); argv++; argc--; }
 
-  if (! (Stream   =malloc(NUMSTREAMS  *sizeof(Stream   [0]))) ) exit(1);
-  if (! (Grav     =malloc(NUMSTREAMS  *sizeof(Grav     [0]))) ) exit(1);
-  if (! (SVel     =malloc(NUMSTREAMS  *sizeof(SVel     [0]))) ) exit(1);
+  if (! (Stream   =calloc(NUMSTREAMS  ,sizeof(Stream   [0]))) ) exit(1);
+  if (! (Grav     =calloc(NUMSTREAMS  ,sizeof(Grav     [0]))) ) exit(1);
+  if (! (SVel     =calloc(NUMSTREAMS  ,sizeof(SVel     [0]))) ) exit(1);
 
-  if (! (Particles=malloc(NUMPARTICLES*sizeof(Particles[0]))) ) exit(1);
+  if (! (Particles=calloc(NUMPARTICLES,sizeof(Particles[0]))) ) exit(1);
 
   if ((vis=ggiOpen(NULL)) == NULL) {
 	  fprintf(stderr,
