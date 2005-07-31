@@ -1,4 +1,4 @@
-/* $Id: alpha_ggis.c,v 1.6 2004/09/18 12:45:48 cegger Exp $
+/* $Id: alpha_ggis.c,v 1.7 2005/06/29 07:04:23 cegger Exp $
  *  Alpha-GGIs
  *
  *  Yet another neat GGI demo...
@@ -30,7 +30,7 @@
 #include <ggi/gg.h>
 
 
-#define fixed  sint32		/* 16.16 */
+#define fixed  int32_t		/* 16.16 */
 
 #define DEFAULT_WIDTH   320
 #define DEFAULT_HEIGHT  200
@@ -77,7 +77,7 @@ typedef struct texture {
 	fixed millis;
 	fixed speed;
 
-	uint16 color;
+	uint16_t color;
 } Texture;
 
 static Texture *texture_list;
@@ -189,15 +189,15 @@ static void setup_palette(void)
 	}
 }
 
-static uint8 trans_buffer[8192];
+static uint8_t trans_buffer[8192];
 
-static void translate_hline(int x, int y, int w, uint8 * data)
+static void translate_hline(int x, int y, int w, uint8_t * data)
 {
 	int ww = w;
 
-	uint8 *buf1 = (uint8 *) trans_buffer;
-	uint16 *buf2 = (uint16 *) trans_buffer;
-	uint32 *buf4 = (uint32 *) trans_buffer;
+	uint8_t *buf1 = (uint8_t *) trans_buffer;
+	uint16_t *buf2 = (uint16_t *) trans_buffer;
+	uint32_t *buf4 = (uint32_t *) trans_buffer;
 
 	switch ((GT_SIZE(vis_mode.graphtype) + 7) / 8) {
 
@@ -242,7 +242,7 @@ static void update_frame(void)
 			  image_buf);
 	} else {
 		int y;
-		uint8 *src = (uint8 *) image_buf;
+		uint8_t *src = (uint8_t *) image_buf;
 
 		for (y = 0; y < screen_height; y++) {
 			translate_hline(0, y, screen_width, src);
@@ -281,7 +281,7 @@ static void add_texture(int x, int y, int color)
 	t->mid_y = y << 16;
 
 	t->millis = 0;
-	t->color = (uint16) color;
+	t->color = (uint16_t) color;
 	t->speed = speed + (fixed_speed ? 0 :
 			    random_in_range(-(speed / 2), +(speed / 2)));
 	t->succ = texture_list;
@@ -296,7 +296,7 @@ static void render_texture(int width, int height, Texture * t)
 
 	int G_h = height, G_w = width;
 
-	uint8 *dest;
+	uint8_t *dest;
 
 	height <<= 16;
 	width <<= 16;
@@ -333,7 +333,7 @@ static void render_texture(int width, int height, Texture * t)
 				if ((sx >= 0) && (*pos == '#')) {
 
 					int xx, yy;
-					uint8 *dest2 = dest;
+					uint8_t *dest2 = dest;
 
 					for (yy = zy1; yy < zy2;
 					     yy++, dest2 += screen_width)
@@ -343,7 +343,7 @@ static void render_texture(int width, int height, Texture * t)
 							dest2[xx] =
 							    (dest2[xx] >>
 							     2) +
-							    (uint8) ((t->
+							    (uint8_t) ((t->
 								      color
 								      *
 								      3) >>

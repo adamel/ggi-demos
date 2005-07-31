@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: 3d.c,v 1.10 2004/09/18 12:45:48 cegger Exp $
  * cubedemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is just a pretty cool demo which runs up to 6 other GGI programs
@@ -143,9 +143,9 @@ static void Setup_Palette(ggi_visual_t vis, ggi_color * palette)
 			j >>= gnum;
 			r = j & rmask;
 
-			palette[i].r = (uint16) (r * 0xffff / rmask);
-			palette[i].g = (uint16) (g * 0xffff / gmask);
-			palette[i].b = (uint16) (b * 0xffff / bmask);
+			palette[i].r = (uint16_t) (r * 0xffff / rmask);
+			palette[i].g = (uint16_t) (g * 0xffff / gmask);
+			palette[i].b = (uint16_t) (b * 0xffff / bmask);
 		}
 	}
 

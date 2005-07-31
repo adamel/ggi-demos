@@ -30,7 +30,7 @@ enum {
 
 static ggi_mode mode;
 static int length = 5;
-static uint32 flags = 0xffffffff;
+static uint32_t flags = 0xffffffff;
 
 static inline void setup_drawpixel(ggi_visual_t vis);
 static inline void bench_drawpixel(ggi_visual_t vis);
@@ -92,7 +92,7 @@ int main(int argc, char *argv[])
 
 #define BENCHMARK(f) \
 	double ops_per_sec = 0.0; \
-	uint32 ops = 0; \
+	uint32_t ops = 0; \
 	struct timeval start, finish; \
 	\
 	ggiSetGCForeground(vis, 0); \
@@ -115,35 +115,35 @@ int main(int argc, char *argv[])
 	printf("--------------------------------------------------\n");
 	if (flags & DRAWPIXEL) {
     		BENCHMARK(drawpixel);
-		printf("ggiDrawPixel:\t%d pixels/second\n", (uint32)ops_per_sec);
+		printf("ggiDrawPixel:\t%d pixels/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & DRAWLINE) {
 		BENCHMARK(drawline);
-		printf("ggiDrawLine:\t%d lines/second\n", (uint32)ops_per_sec);
+		printf("ggiDrawLine:\t%d lines/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & DRAWHLINE) {
 		BENCHMARK(drawhline);
-		printf("ggiDrawHLine:\t%d lines/second\n", (uint32)ops_per_sec);
+		printf("ggiDrawHLine:\t%d lines/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & DRAWVLINE) {
 		BENCHMARK(drawvline);
-		printf("ggiDrawVLine:\t%d lines/second\n", (uint32)ops_per_sec);
+		printf("ggiDrawVLine:\t%d lines/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & DRAWBOX) {
 		BENCHMARK(drawbox);
-		printf("ggiDrawBox:\t%d boxes/second\n", (uint32)ops_per_sec);
+		printf("ggiDrawBox:\t%d boxes/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & COPYBOX) {
 		BENCHMARK(copybox);
-		printf("ggiCopyBox:\t%d copies/second\n", (uint32)ops_per_sec);
+		printf("ggiCopyBox:\t%d copies/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & PUTC) {
 		BENCHMARK(putc);
-		printf("ggiPutc:\t%d strings/second\n", (uint32)ops_per_sec);
+		printf("ggiPutc:\t%d strings/second\n", (uint32_t)ops_per_sec);
 	}
 	if (flags & PUTS) {
 		BENCHMARK(puts);
-		printf("ggiPuts:\t%d strings/second\n", (uint32)ops_per_sec);
+		printf("ggiPuts:\t%d strings/second\n", (uint32_t)ops_per_sec);
 	}
 #undef BENCHMARK
 	ggiClose(vis);

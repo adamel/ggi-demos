@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $ */
+/* $Id: dots.c,v 1.5 2004/09/18 12:45:48 cegger Exp $ */
 //=-- Dots.c - Fun with flying dots... ---------------------------------------=
 //
 //  A bunch of neeto flying dots.  A cool LibGGI demo.
@@ -41,8 +41,8 @@ struct ParticleSt {
   struct PtType Pos, Vel, Acc;
   int sx, sy;
   int Life;
-  uint8 Alive;     /* Is this record filled?  */
-  uint8 Color;
+  uint8_t Alive;     /* Is this record filled?  */
+  uint8_t Color;
 };
 
 struct ParticleSt *Particles;

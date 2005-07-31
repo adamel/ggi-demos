@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: vr.c,v 1.4 2004/09/18 12:45:48 cegger Exp $
  * vr.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -458,9 +458,9 @@ int main(int argc, char *argv[])
 	} else {
 		read(xx, &palin, sizeof(palin));
 		for (yy = 0; yy < 256; yy++) {
-			pal[yy].r = (uint16) palin[yy].r << 10;
-			pal[yy].g = (uint16) palin[yy].g << 10;
-			pal[yy].b = (uint16) palin[yy].b << 10;
+			pal[yy].r = (uint16_t) palin[yy].r << 10;
+			pal[yy].g = (uint16_t) palin[yy].g << 10;
+			pal[yy].b = (uint16_t) palin[yy].b << 10;
 		}
 
 		if (mode.graphtype == GT_8BIT) {
