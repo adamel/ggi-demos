@@ -1,7 +1,7 @@
 /*
 	test pattern generator
 	**********************
-	$Id: testpattern.c,v 1.4 2004/02/29 13:43:16 cegger Exp $
+	$Id: testpattern.c,v 1.5 2004/06/03 06:21:44 cegger Exp $
 	(c) H. Niemann  1997,1998
 
  *   This software is placed in the public domain and can be used freely
@@ -34,7 +34,7 @@
 
 ggi_visual_t vis;
 
-ggi_uint white, black, red, green, blue, yellow, magenta, cyan;
+ggi_pixel white, black, red, green, blue, yellow, magenta, cyan;
 
 static void usage(const char *prog)
 {
@@ -45,8 +45,8 @@ static void usage(const char *prog)
 	exit(1);
 }
 
-static void stripevert(int x1, int y1, int x2, int y2, ggi_uint col1,
-		       ggi_uint col2, ggi_uint s)
+static void stripevert(int x1, int y1, int x2, int y2, ggi_pixel col1,
+		       ggi_pixel col2, ggi_pixel s)
 {
 	int x, xi;
 	assert(s > 0);
@@ -56,7 +56,7 @@ static void stripevert(int x1, int y1, int x2, int y2, ggi_uint col1,
 
 	ggiSetGCForeground(vis, col2);
 	for (x = x1; x <= x2; x += s + s)
-		for (xi = 0; (ggi_uint) (xi) < s; xi++)
+		for (xi = 0; (ggi_pixel) (xi) < s; xi++)
 			ggiDrawVLine(vis, x + xi, y1, y2 - y1 + 1);
 }
 
