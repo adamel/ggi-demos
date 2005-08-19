@@ -27,7 +27,7 @@ LT_INIT([disable-static win32-dll])
 dnl ========================================================================
 dnl Generate libtool
 
-GGI_GENLIBTOOL
+LT_OUTPUT
 
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
