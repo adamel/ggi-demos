@@ -22,5 +22,8 @@ libspinmodule_la_LDFLAGS = ${extra_libraries} -module		\
 spin.so$(EXEEXT):
 	cp ./.libs/libspinmodule.${DLLEXT} ${top_builddir}
 
-EXTRA_DIST = autogen.sh checkversion.sh genlibtool genlibtool.in \
+MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
+	Makefile.in config.h.in
+
+EXTRA_DIST = autogen.sh checkversion.sh \
 	3d.6 ggibench.h
