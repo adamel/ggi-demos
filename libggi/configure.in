@@ -1,9 +1,12 @@
 AC_PREREQ(2.59)
 
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT
-AC_CONFIG_SRCDIR([3d.c])
 
+dnl Should perhaps add the ggi-develop ML as the 3rd argument
+dnl to AC_INIT but someone has to take care of the spam...
+AC_INIT([libggidemos],[0.1.0],[http://www.ggi-project.org/contact.html])
+AC_CONFIG_SRCDIR([3d.c])
+AC_CONFIG_MACRO_DIR(m4)
 
 AM_INIT_AUTOMAKE([libggidemos],[0.1.0],[-])
 
