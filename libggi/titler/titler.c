@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: titler.c,v 1.3 2004/09/18 12:45:48 cegger Exp $
  * titler.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -14,11 +14,15 @@
  * presentations on top of LibGGI with it ...
  *
  */
+#include "config.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 #include <fcntl.h>
+#include <ggi/gg.h>
 #include <ggi/ggi.h>
 
 /* OUCH ! Tons of global variables for the GIF decoder ... well my early days ...
@@ -55,7 +59,7 @@ ggi_visual_t vis;
 
 /* Emulate DOSish style palette setting with 8 bit values ...
  */
-void ggiSetpalvec2(int start, int anz, struct shortcol *inp)
+static void ggiSetpalvec2(int start, int anz, struct shortcol *inp)
 {
 	ggi_color copy[256];
 	int bla;
@@ -72,7 +76,7 @@ void ggiSetpalvec2(int start, int anz, struct shortcol *inp)
 
 /* Get a number of bits from the GIF input file.
  */
-int getbits(void)
+static int getbits(void)
 {
 	int ret;
 	static unsigned char buf[256];
@@ -98,7 +102,7 @@ int getbits(void)
 
 unsigned char linbuffer[2048];
 
-void outcode(register int num)
+static void outcode(register int num)
 {
 	register int x;
 	unsigned char cols[4096];	/* Should be plenty */
@@ -155,10 +159,10 @@ void outcode(register int num)
 	}
 }
 
-void palconv(int palnr);
-void stdconv(void);
+static void palconv(int palnr);
+static void stdconv(void);
 
-void loadimg(int delx, int dely, int mode)
+static void loadimg(int delx, int dely, int mode)
 {
 	int bpp2, z, alt;
 	register int lastcol, neu;
@@ -252,7 +256,7 @@ void loadimg(int delx, int dely, int mode)
 	}
 }
 
-void loadgif(char *path, int delx, int dely, int mode)
+static void loadgif(char *path, int delx, int dely, int mode)
 {
 	int x, z;
 
@@ -292,7 +296,7 @@ void loadgif(char *path, int delx, int dely, int mode)
 	close(h);
 }
 
-void fade2pal(dregs * to, int sp)
+static void fade2pal(dregs * to, int sp)
 {
 	dregs hlp;
 	int x, y;
@@ -314,7 +318,7 @@ void fade2pal(dregs * to, int sp)
 	}
 }
 
-void fade3pal(dregs * to, int sp)
+static void fade3pal(dregs * to, int sp)
 {
 	dregs hlp;
 	int x, y;
@@ -336,20 +340,20 @@ void fade3pal(dregs * to, int sp)
 	}
 }
 
-void fill(int x, int y, int br, int ho, int col)
+static void fill(int x, int y, int br, int ho, int col)
 {
 	ggiSetGCForeground(vis, col);
 	ggiDrawBox(vis, x, y, br, ho);
 }
 
-void stdconv(void)
+static void stdconv(void)
 {
 	int x;
 	for (x = 0; x < 256; x++)
 		Conv[x] = x;
 }
 
-void palconv(int palnr)
+static void palconv(int palnr)
 {
 	int x, y, del, dh1, dh;
 
@@ -373,7 +377,7 @@ void palconv(int palnr)
 	}
 }
 
-int copyeffect(char *type, int percent, int br, int h, char *src,
+static int copyeffect(char *type, int percent, int br, int h, char *src,
 	       char *src2, char *target)
 {
 
@@ -478,7 +482,7 @@ int copyeffect(char *type, int percent, int br, int h, char *src,
 		return (-1);
 }
 
-void copyrec(int x1, int y1, int br, int ho, int x2, int y2, char *type,
+static void copyrec(int x1, int y1, int br, int ho, int x2, int y2, char *type,
 	     char **para)
 {
 	void *src, *src2, *target;
@@ -508,7 +512,7 @@ void copyrec(int x1, int y1, int br, int ho, int x2, int y2, char *type,
 	free(target);
 }
 
-void pathto(int x1, int y1, int br, int ho, int x2, int y2, char **para)
+static void pathto(int x1, int y1, int br, int ho, int x2, int y2, char **para)
 {
 	int del, max, c;
 
@@ -544,7 +548,7 @@ void pathto(int x1, int y1, int br, int ho, int x2, int y2, char **para)
 #endif
 }
 
-void glidestart(int x1, int y1, int x2, int y2, int dela)
+static void glidestart(int x1, int y1, int x2, int y2, int dela)
 {
 	int dx, dy, sx, sy, cc;
 
@@ -581,7 +585,7 @@ void glidestart(int x1, int y1, int x2, int y2, int dela)
 
 #define cmpstr(x) (strncmp(scp,x,strlen(x))==0&&(scp+=strlen(x))!=0)
 
-int getint(char **str)
+static int getint(char **str)
 {
 	int x, y;
 	x = 0;
@@ -591,7 +595,7 @@ int getint(char **str)
 	return (x);
 }
 
-char *getstr(char **str)
+static char *getstr(char **str)
 {
 	int x;
 	char *old;
