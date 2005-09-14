@@ -1,4 +1,4 @@
-/* $Id: spinmodule.c,v 1.6 2004/09/18 12:45:48 cegger Exp $
+/* $Id: spinmodule.c,v 1.7 2004/11/17 20:18:45 cegger Exp $
  * spinmodule.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a
@@ -16,64 +16,94 @@
 #include <ggi/ggi.h>
 #include <ggi/gg.h>
 
+struct module_task {
+	int x, y, dx, dy, cnt;
+	ggi_pixel c;
+	ggi_visual_t vis;
+
+	int xmax, ymax;
+};
+
 
 int module_main(struct gg_task *task);
 
 int module_main(struct gg_task *task)
 {
-	int x, y, dx, dy, c, cnt;
-	ggi_visual_t myvis = (ggi_visual_t)task->hook;
+	struct module_task *mt;
 
-	ggi_mode mode;
-	int xmax, ymax;
+	if (task->ncalls < 0)
+		return 0;
 
-	ggiSetFlags(myvis, GGIFLAG_ASYNC);
+	if (task->ncalls == 0) {
+		/* This task is designed to be started with
+		 * ncalls = 0, so on the first call, convert
+		 * the hook from a visual to a private struct
+		 * with more context data.
+		 */
+		ggi_mode mode;
+		ggi_color c = { 0xffff, 0, 0 };
+		mt = malloc(sizeof(struct module_task));
+		if (mt == NULL) {
+			/* bail */
+			task->ncalls = 1;
+			return 0;
+		}
+		mt->vis = (ggi_visual_t)task->hook;
+		mt->x = mt->y = 0;
+		mt->dx = mt->dy = 1;
+		mt->c = ggiMapColor(mt->vis, &c);
+		mt->cnt = 6000;
+		task->hook = mt;
+		task->ncalls = 2;
 
-	ggiGetMode(myvis, &mode);
-	xmax = mode.virt.x;
-	ymax = mode.virt.y;
+		ggiSetFlags(mt->vis, GGIFLAG_ASYNC);
 
-	ggiSetGCForeground(myvis, 0);
-	ggiFillscreen(myvis);
+		ggiGetMode(mt->vis, &mode);
+		mt->xmax = mode.virt.x;
+		mt->ymax = mode.virt.y;
 
-	/* Set a colorful palette for the tests.
-	   Please note that GGI always uses 16 bit color components,
-	   so stretch the values accordingly when porting from DOS 
-	   or other libs that make assumptions about palette size.
+		ggiSetGCForeground(mt->vis, 0);
+		ggiFillscreen(mt->vis);
 
-	   On some fixed-palette modes the ggiSetColorfulPalette()
-	   call will fail.  We silently ignore that.
-	 */
+		/* Set a colorful palette for the tests.
+		   Please note that GGI always uses 16 bit color components,
+		   so stretch the values accordingly when porting from DOS 
+		   or other libs that make assumptions about palette size.
+	
+		   On some fixed-palette modes the ggiSetColorfulPalette()
+		   call will fail.  We silently ignore that.
+		 */
 
-	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		ggiSetColorfulPalette(myvis);
+		if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+			ggiSetColorfulPalette(mt->vis);
+		}
+
+		/* Fall through and do one iteration on init */
 	}
 
-	x = y = 0;
-	dx = dy = 1;
-	c = 0;
-	cnt = 6000;
+	mt = (struct module_task *)task->hook;
+	
+	ggiSetGCForeground(mt->vis, (ggi_pixel) (mt->c++));
+	ggiDrawBox(mt->vis, mt->x, mt->y, 10, 10);
+	ggiFlushRegion(mt->vis, mt->x - 1, mt->y - 1, 12, 12);	/* tricky - eh ? */
+	ggUSleep(10000);
+	ggiSetGCForeground(mt->vis, 0);
+	ggiDrawBox(mt->vis, mt->x, mt->y, 10, 10);
+	mt->x += mt->dx;
+	mt->y += mt->dy;
+	if (mt->x + 10 > mt->xmax)
+		mt->dx = -1;
+	if (mt->y + 10 > mt->ymax)
+		mt->dy = -1;
+	if (mt->x < 1)
+		mt->dx = 1;
+	if (mt->y < 1)
+		mt->dy = 1;
 
-	do {
-		ggiSetGCForeground(myvis, (ggi_pixel) (c++));
-		ggiDrawBox(myvis, x, y, 10, 10);
-		ggiFlushRegion(myvis, x - 1, y - 1, 12, 12);	/* tricky - eh ? */
-		ggUSleep(10000);
-		ggiSetGCForeground(myvis, 0);
-		ggiDrawBox(myvis, x, y, 10, 10);
-		x += dx;
-		y += dy;
-		if (x + 10 > xmax)
-			dx = -1;
-		if (y + 10 > ymax)
-			dy = -1;
-		if (x < 1)
-			dx = 1;
-		if (y < 1)
-			dy = 1;
-
-		task->ncalls = 1;	/* The equivalent to pthread_testcancel() ? */
-	} while (cnt--);
+	if (mt->cnt--)
+		task->ncalls = 2;
+	else 
+		task->ncalls = 1;	/* The equivalent to pthread_testcancel() */
 
 	return 0;
 }

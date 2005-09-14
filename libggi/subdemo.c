@@ -1,4 +1,4 @@
-/* $Id: subdemo.c,v 1.10 2005/09/14 10:36:49 pekberg Exp $
+/* $Id: subdemo.c,v 1.11 2005/09/14 11:34:46 pekberg Exp $
  * subdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *                        1997 by Jason McMullan jmcc@ggi-project.org
  *
@@ -161,7 +161,7 @@ int main(int argc, char **argv)
 
 	/* Now for the two threads we will spawn:
 	 */
-	struct gg_task newthread1, newthread2;
+	struct gg_task task1, task2;
 
 
 	/* Set up the random number generator. */
@@ -353,6 +353,7 @@ int main(int argc, char **argv)
 	ggiDrawHLine(sub3, 0, sy - 40, sx);
 	ggiDrawVLine(sub3, 39, 0, sy);
 	ggiDrawVLine(sub3, sx - 40, 0, sy);
+	ggiFlush(root);
 #endif
 
 	/* Wait for any keypress. 
@@ -405,23 +406,28 @@ int main(int argc, char **argv)
 
 	waitabit();
 
-	/* Now we start up the threads ...
+	/* Now we start up the tasks...
 	 */
 
 	if (modulemain) {
-		newthread1.cb = modulemain;
-		newthread1.hook = sub2;
-		newthread1.ncalls = 0;
-		newthread1.pticks = GG_SCHED_USECS2TICKS(1);
-		ggAddTask(&newthread1);
+		memset(&task1, 0, sizeof(task1));
+		task1.cb = modulemain;
+		task1.hook = sub2;
+		task1.ncalls = 0;
+		task1.pticks = GG_SCHED_USECS2TICKS(1);
+		if (task1.pticks == 0)
+			task1.pticks = 1;
+		ggAddTask(&task1);
 
-		newthread2.cb = modulemain;
-		newthread2.hook = sub3;
-		newthread2.ncalls = 0;
-		newthread2.pticks = GG_SCHED_USECS2TICKS(1);
-		ggAddTask(&newthread2);
+		memset(&task2, 0, sizeof(task2));
+		task2.cb = modulemain;
+		task2.hook = sub3;
+		task2.ncalls = 0;
+		task2.pticks = GG_SCHED_USECS2TICKS(1);
+		if (task2.pticks == 0)
+			task2.pticks = 1;
+		ggAddTask(&task2);
 	}
-
 
 	/* Check the colormapping code. Draw four horizontal bars in red/green
 	 * blue and grey.
@@ -754,10 +760,10 @@ int main(int argc, char **argv)
 			break;
 	}
 
-	/* We will now cancel one thread, to see if that works.
+	/* We will now cancel one task, to see if that works.
 	 */
 	if (modulemain) {
-		newthread2.ncalls = 1;
+		ggDelTask(&task2);
 	}
 
 	ggiFlush(vis);
@@ -884,12 +890,10 @@ int main(int argc, char **argv)
 
 	waitabit();
 
-	/* Cancel second thread. We want to give up the dl.
+	/* Cancel second task. We want to give up the dl.
 	 */
 	if (modulemain) {
-		newthread1.ncalls = 1;
-		ggDelTask(&newthread1);
-		ggDelTask(&newthread2);
+		ggDelTask(&task1);
 	}
 
 	if (spinner_dlhand)
