@@ -112,5 +112,8 @@ fi
 
 AC_CONFIG_HEADERS([config.h])
 
-AC_CONFIG_FILES([Makefile])
+AC_CONFIG_FILES([Makefile
+m4/Makefile
+titler/Makefile
+vr/Makefile])
 AC_OUTPUT
