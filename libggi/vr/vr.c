@@ -1,4 +1,4 @@
-/* $Id: vr.c,v 1.4 2004/09/18 12:45:48 cegger Exp $
+/* $Id: vr.c,v 1.5 2005/07/31 08:09:48 cegger Exp $
  * vr.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -45,7 +45,7 @@ struct pos {
 
 double xh, yh;
 
-void display(void)
+static void display(void)
 {
 	int dx, dy, dz, dxy;
 	register int delta, delta1, dd, dov;
@@ -196,7 +196,7 @@ void display(void)
 }				/* display */
 
 
-void calc_line(void)
+static void calc_line(void)
 {
 	int xx;
 	double alph2;
@@ -210,7 +210,7 @@ void calc_line(void)
 }				/* calc_line */
 
 
-int get_input(void)
+static int get_input(void)
 {
 	int evmask;
 	ggi_event ev;
