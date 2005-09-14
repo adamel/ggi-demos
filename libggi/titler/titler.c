@@ -1,4 +1,4 @@
-/* $Id: titler.c,v 1.4 2005/09/14 10:27:07 pekberg Exp $
+/* $Id: titler.c,v 1.5 2005/09/14 11:07:40 cegger Exp $
  * titler.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -88,18 +88,21 @@ static char *getstr(char **str)
 
 /* Emulate DOSish style palette setting with 8 bit values ...
  */
-static void ggiSetpalvec2(int start, int anz, struct shortcol *inp)
+static void ggiSetpalvec2(int start, int length, struct shortcol *inp)
 {
 	ggi_color copy[256];
-	int bla;
+	int i;
 
-	for (bla = 0; bla < anz; bla++) {
-		copy[bla].r = 256 * inp[bla].r;
-		copy[bla].g = 256 * inp[bla].g;
-		copy[bla].b = 256 * inp[bla].b;
+	/* avoid overflow */
+	if (length > 256) length = 256;
+
+	for (i = 0; i < length; i++) {
+		copy[i].r = 256 * inp[i].r;
+		copy[i].g = 256 * inp[i].g;
+		copy[i].b = 256 * inp[i].b;
 	}
 
-	ggiSetPalette(vis, 0, 256, copy);
+	ggiSetPalette(vis, 0, length, copy);
 
 }
 
@@ -142,7 +145,7 @@ static void outcode(register int num)
 	}
 
 	while (x--) {
-		if (hx < sizeof(linbuffer))
+		if ((size_t)hx < sizeof(linbuffer))
 			linbuffer[hx++] = Conv[cols[x]];
 
 		if (--loaded == 0) {
