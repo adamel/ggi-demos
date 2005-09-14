@@ -1,4 +1,4 @@
-/* $Id: subdemo.c,v 1.8 2004/11/17 20:18:45 cegger Exp $
+/* $Id: subdemo.c,v 1.9 2005/02/09 13:50:41 cegger Exp $
  * subdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *                        1997 by Jason McMullan jmcc@ggi-project.org
  *
@@ -168,9 +168,11 @@ int main(int argc, char **argv)
 	srandom((unsigned long) time(NULL));
 
 	/* Open the module silently fail if missing.
+	 * FIXME: The 'lib' prefix is not 100% certain (could be 'cyg' or '').
+	 * FIXME: The '.so' suffix is not 100% certain (could be '.dll').
 	 */
 	modulemain = NULL;
-	spinner_dlhand = ggLoadModule("./libspinmodule.so", 0);
+	spinner_dlhand = ggLoadModule(LT_OBJDIR "libspinmodule.so", 0);
 	if (spinner_dlhand) {
 		modulemain =
 			ggGetSymbolAddress(spinner_dlhand,
