@@ -5,7 +5,7 @@ SUBDIRS = edemo include display demos doc m4
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libedemo.conf
 
-DISTCLEANFILES = libedemo.conf
+DISTCLEANFILES = libedemo.conf config.lt
 
 MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
 	Makefile.in config.h.in
