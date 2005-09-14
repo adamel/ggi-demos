@@ -22,6 +22,8 @@ libspinmodule_la_LDFLAGS = ${extra_libraries} -module		\
 spin.so$(EXEEXT):
 	cp ./.libs/libspinmodule.${DLLEXT} ${top_builddir}
 
+DISTCLEANFILES = config.lt
+
 MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
 	Makefile.in config.h.in
 
