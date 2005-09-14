@@ -109,6 +109,8 @@ if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # CFLAGS="$CFLAGS -Werror"
 fi
 
+AC_DEFINE_UNQUOTED(DLLEXT, "${DLLEXT}",
+		[Shared library extension])
 
 AC_CONFIG_HEADERS([config.h])
 

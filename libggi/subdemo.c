@@ -1,4 +1,4 @@
-/* $Id: subdemo.c,v 1.9 2005/02/09 13:50:41 cegger Exp $
+/* $Id: subdemo.c,v 1.10 2005/09/14 10:36:49 pekberg Exp $
  * subdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
  *                        1997 by Jason McMullan jmcc@ggi-project.org
  *
@@ -167,12 +167,28 @@ int main(int argc, char **argv)
 	/* Set up the random number generator. */
 	srandom((unsigned long) time(NULL));
 
+	if (ggInit() != 0) {
+		fprintf(stderr,
+			"%s: unable to initialize libgg, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+
 	/* Open the module silently fail if missing.
-	 * FIXME: The 'lib' prefix is not 100% certain (could be 'cyg' or '').
-	 * FIXME: The '.so' suffix is not 100% certain (could be '.dll').
+	 * FIXME: The {lib,,cyg} prefix should be extracted by configure.
 	 */
 	modulemain = NULL;
-	spinner_dlhand = ggLoadModule(LT_OBJDIR "libspinmodule.so", 0);
+	spinner_dlhand = ggLoadModule("./libspinmodule." DLLEXT, 0);
+	if (!spinner_dlhand)
+		spinner_dlhand = ggLoadModule(LT_OBJDIR "libspinmodule." DLLEXT, 0);
+	if (!spinner_dlhand)
+		spinner_dlhand = ggLoadModule("./spinmodule." DLLEXT, 0);
+	if (!spinner_dlhand)
+		spinner_dlhand = ggLoadModule(LT_OBJDIR "spinmodule." DLLEXT, 0);
+	if (!spinner_dlhand)
+		spinner_dlhand = ggLoadModule("./cygspinmodule." DLLEXT, 0);
+	if (!spinner_dlhand)
+		spinner_dlhand = ggLoadModule(LT_OBJDIR "cygspinmodule." DLLEXT, 0);
 	if (spinner_dlhand) {
 		modulemain =
 			ggGetSymbolAddress(spinner_dlhand,
@@ -250,6 +266,7 @@ int main(int argc, char **argv)
 		fprintf(stderr, "Can't set mode\n");
 		ggiClose(vis);
 		ggiExit();
+		ggExit();
 		return 2;
 	}
 
@@ -895,6 +912,7 @@ int main(int argc, char **argv)
 	 * deinit-reinit LibGGI, but it should work.
 	 */
 	ggiExit();
+	ggExit();
 
 	/* Terminate the program.
 	 */
