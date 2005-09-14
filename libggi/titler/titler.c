@@ -1,4 +1,4 @@
-/* $Id: titler.c,v 1.3 2004/09/18 12:45:48 cegger Exp $
+/* $Id: titler.c,v 1.4 2005/09/14 10:27:07 pekberg Exp $
  * titler.c - Author 1998 Andreas Beck   andreas.beck@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -50,12 +50,41 @@ typedef struct shortcol dregs[256];
 
 dregs locregs, hlpregs, colregs[17];
 
-int getint(char **str);
-
 int bitsinbuf, numbits, numb2;
 unsigned long bitbuf;
 
 ggi_visual_t vis;
+
+
+
+
+static int getint(char **str)
+{
+	int x, y;
+	x = 0;
+
+	if (sscanf(*str, " %d%n", &x, &y) == 1)
+		*str += y;
+	return (x);
+}
+
+static char *getstr(char **str)
+{
+	int x;
+	char *old;
+
+	if ((x = strspn(*str, ",; \t\r\n")))
+		old = (*str += x);
+
+	if ((x = strcspn(old = *str, ",; \t\r\n"))) {
+		old[x] = '\0';
+		*str += x + 1;
+	}
+
+	return (old);
+}
+
+
 
 /* Emulate DOSish style palette setting with 8 bit values ...
  */
@@ -585,31 +614,6 @@ static void glidestart(int x1, int y1, int x2, int y2, int dela)
 
 #define cmpstr(x) (strncmp(scp,x,strlen(x))==0&&(scp+=strlen(x))!=0)
 
-static int getint(char **str)
-{
-	int x, y;
-	x = 0;
-
-	if (sscanf(*str, " %d%n", &x, &y) == 1)
-		*str += y;
-	return (x);
-}
-
-static char *getstr(char **str)
-{
-	int x;
-	char *old;
-
-	if ((x = strspn(*str, ",; \t\r\n")))
-		old = (*str += x);
-
-	if ((x = strcspn(old = *str, ",; \t\r\n"))) {
-		old[x] = '\0';
-		*str += x + 1;
-	}
-
-	return (old);
-}
 
 /* The main routine ... Wow that was unreadable.
  * Well good ol' DOS days ;-).
