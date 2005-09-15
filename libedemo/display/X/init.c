@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: init.c,v 1.3 2004/09/18 12:42:46 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for X target - initialization.
@@ -51,7 +51,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }	/* GGIclose */
 
 
-int EDEMOdl_X_edemo(int func, void **funcptr);
+EXPORTFUNC int EDEMOdl_X_edemo(int func, void **funcptr);
 
 int EDEMOdl_X_edemo(int func, void **funcptr)
 {
