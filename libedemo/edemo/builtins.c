@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/09/18 12:42:47 cegger Exp $
+/* $Id: builtins.c,v 1.1 2005/09/15 16:22:00 cegger Exp $
 ******************************************************************************
 
    Edemo builtin target bindings
@@ -20,6 +20,7 @@
 
 #include "config.h"
 #include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <stdio.h>
 #include <string.h>
 
 
@@ -56,11 +57,11 @@ static void *_builtins_get(void * _, const char *symbol)
 
 	for (t = _targets; t->target != NULL; t++) {
 		if (!strcmp(t->target, symbol)) {
-			DPRINT_LIBS("builtin symbol found: '%s'\n", symbol);
+			printf("builtin symbol found: '%s'\n", symbol);
 			return t->func;
 		}
 	}
-	DPRINT_LIBS("builtin symbol '%s' not found\n", symbol);
+	printf("builtin symbol '%s' not found\n", symbol);
 	return NULL;
 }
 
@@ -71,7 +72,7 @@ void _ggiedemoExitBuiltins(void);
 
 void _ggiedemoInitBuiltins(void)
 {
-	_builtins = ggNewScope("@libggiedemo", NULL, @_builtins_get, NULL);
+	_builtins = ggNewScope("@libggiedemo", NULL, &_builtins_get, NULL);
 }
 
 void _ggiedemoExitBuiltins(void)
