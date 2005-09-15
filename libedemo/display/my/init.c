@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 2004/09/18 12:42:46 cegger Exp $
+/* $Id: init.c,v 1.3 2005/09/15 16:12:16 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for "my" target - everything in a single file.
@@ -40,7 +40,7 @@ int EDEMO_my_function2(ggi_visual_t vis, int arg1, int arg2)
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	printf("LibEDEMO: GGIopen(%p, %p, %s, %p, %p) called for my_edemo sublib\n",
 	       vis, dlh, args ? args : "(NULL)", argptr, dlret);

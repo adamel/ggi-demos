@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/09/18 12:42:46 cegger Exp $
+/* $Id: init.c,v 1.4 2005/09/15 16:11:35 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for X target - initialization.
@@ -22,7 +22,7 @@
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	printf("LibEDEMO: GGIopen(%p, %p, %s, %p, %p) called for X_edemo sublib\n",
 	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
