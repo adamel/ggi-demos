@@ -1,0 +1,6 @@
+if BUILTIN_DISPLAY_X
+  builtins_libs += $(top_builddir)/display/X/libX_edemo.la
+endif
+if BUILTIN_DISPLAY_MY
+  builtins_libs += $(top_builddir)/display/my/libmy_edemo.la
+endif

@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: init.c,v 1.3 2004/09/18 12:42:47 cegger Exp $
 ******************************************************************************
 
    Edemo extension initialization.
@@ -98,6 +98,10 @@ static int changed(ggi_visual_t vis, int whatchanged)
 }	/* changed */
 
 
+void _ggiedemoInitBuiltins(void);
+void _ggiedemoExitBuiltins(void);
+
+
 /* Initialize the extension
  */
 int edemoInit(void)
@@ -125,6 +129,8 @@ int edemoInit(void)
 		return _edemoID;
 	}	/* if */
 
+	_ggiedemoInitBuiltins();
+
 	return 0;
 }	/* edemoInit */
 
@@ -142,6 +148,8 @@ int edemoExit(void)
 		_edemoLibIsUp--;
 		return 0;
 	}	/* if */
+
+	_ggiedemoExitBuiltins();
 	
 	rc = ggiExtensionUnregister(_edemoID);
 	ggFreeConfig(_edemoConfigHandle);

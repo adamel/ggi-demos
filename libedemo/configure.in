@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.27 2005/09/07 08:36:40 pekberg Exp $
+dnl $Id: configure.in,v 1.28 2005/09/07 11:59:12 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -41,7 +41,7 @@ AC_PROG_INSTALL
 AC_PROG_LN_S                                       
 AC_PROG_MAKE_SET
 
-LT_INIT([disable-static win32-dll])
+LT_INIT([win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
@@ -130,6 +130,8 @@ dnl ========================================================================
 dnl Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
+DISPLAYMODULES=""
+
 
 dnl Use AC_PATH_XTRA if you want to build something that uses X
 if test "x$build_x_target" != "xno"; then
@@ -153,22 +155,41 @@ dnl ========================================================================
 dnl Check for targets
 
 AC_MSG_CHECKING(if we should build x        target)
-if test "x$build_x_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
+if test "x$build_x_target" != "xno"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS X"
+  if test "$enable_shared" = "yes"; then
+    DISPLAYMODULES="$DISPLAYMODULES X_edemo.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_DISPLAY_X, 1, [Support for builtin display-x])
+  fi
   build_x_target="yes"
   AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
 fi
+AM_CONDITIONAL(BUILTIN_DISPLAY_X,
+		test "$enable_static" = "yes" -a \
+			"x$build_x_target" != "xno")
+
 
 AC_MSG_CHECKING(if we should build my       target)
-if test "x$build_my_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
+if test "x$build_my_target" != "xno"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS my"
+  if test "$enable_shared" = "yes"; then
+    DISPLAYMODULES="$DISPLAYMODULES my_edemo.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_DISPLAY_MY, 1, [Support for builtin display-my])
+  fi
   build_my_target="yes"
   AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
 fi
+AM_CONDITIONAL(BUILTIN_DISPLAY_MY,
+		test "$enable_static" = "yes" -a \
+			"x$build_my_target" != "xno")
 
 
 dnl ========================================================================
@@ -211,6 +232,7 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(DISPLAYSUBDIRS)
+AC_SUBST(DISPLAYMODULES)
 
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
@@ -251,6 +273,7 @@ edemo/Makefile
 display/Makefile
 display/X/Makefile
 display/my/Makefile
+display-shared/Makefile
 demos/Makefile
 doc/Makefile
 m4/Makefile

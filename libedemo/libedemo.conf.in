@@ -6,7 +6,8 @@
 # Displays
 
 display-x-edemo			display/X_edemo.@DLLEXT@
-# Using the same sublib for more than one target is OK if you know what
-# you are doing.
-display-xlib-edemo		display/X_edemo.@DLLEXT@
 display-my-edemo		display/my_edemo.@DLLEXT@
+
+
+display-x-edemo			@libggiedemo:EDEMOdl_X_edemo
+display-my-edemo		@libggiedemo:EDEMOdl_my_edemo
