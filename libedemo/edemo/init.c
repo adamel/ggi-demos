@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/09/15 16:22:01 cegger Exp $
+/* $Id: init.c,v 1.5 2005/09/15 16:52:29 cegger Exp $
 ******************************************************************************
 
    Edemo extension initialization.
@@ -72,23 +72,16 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	case GGI_CHG_APILIST: {
 		int i;
 		ggi_dlhandle *lib;
-		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
 		clearfuncs(LIBGGI_EDEMOEXT(vis));
 
-		match.config = _edemoConfigHandle;
 		for (i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-edemo",sizeof(api));
 
-			match.name = api;
-			ggConfigIterLocation(&match);
-			GG_ITER_FOREACH(&match) {
-				lib = ggiExtensionLoadDL(vis, match.location,
-						args, NULL, SUBLIB_PREFIX);
-				if (lib != NULL) break;
-			}
-			GG_ITER_DONE(&match);
+			lib = ggiExtensionLoadDL(vis, _edemoConfigHandle,
+					api, args, NULL, SUBLIB_PREFIX);
+			if (lib != NULL) break;
 		}	/* for */
 		}
 
