@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.28 2005/09/07 11:59:12 pekberg Exp $
+dnl $Id: configure.in,v 1.29 2005/09/15 16:22:00 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -10,7 +10,7 @@ AC_CONFIG_SRCDIR([include/ggi/edemo.h])
 AC_CONFIG_MACRO_DIR(m4)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE([libedemo],[1.0],[-])
+AM_INIT_AUTOMAKE([1.9 foreign])
 
 AM_MAINTAINER_MODE
 
