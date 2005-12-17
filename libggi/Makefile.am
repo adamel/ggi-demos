@@ -1,5 +1,3 @@
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = titler vr m4
 
 bin_PROGRAMS = 3d alpha_ggis dots ggibench giidemo mandel \
