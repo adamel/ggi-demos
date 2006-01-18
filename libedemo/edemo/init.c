@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 2005/09/15 16:52:29 cegger Exp $
+/* $Id: init.c,v 1.6 2005/09/19 08:19:04 cegger Exp $
 ******************************************************************************
 
    Edemo extension initialization.
@@ -148,6 +148,7 @@ int edemoExit(void)
 	
 	rc = ggiExtensionUnregister(_edemoID);
 	ggFreeConfig(_edemoConfigHandle);
+	_edemoConfigHandle = NULL;
 
 	_edemoLibIsUp = 0;
 
