@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2005/09/15 16:12:16 cegger Exp $
+/* $Id: init.c,v 1.4 2005/09/15 16:33:54 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for "my" target - everything in a single file.
@@ -66,15 +66,20 @@ EXPORTFUNC int EDEMOdl_my_edemo(int func, void **funcptr);
 
 int EDEMOdl_my_edemo(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 	default:
 		*funcptr = NULL;

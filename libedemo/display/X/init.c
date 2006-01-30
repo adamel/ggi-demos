@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/09/15 16:11:35 cegger Exp $
+/* $Id: init.c,v 1.5 2005/09/15 16:33:54 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for X target - initialization.
@@ -55,15 +55,20 @@ EXPORTFUNC int EDEMOdl_X_edemo(int func, void **funcptr);
 
 int EDEMOdl_X_edemo(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 	default:
 		*funcptr = NULL;
