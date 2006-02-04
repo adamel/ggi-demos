@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 2005/09/15 16:33:54 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    Edemo implementation for X target - initialization.
@@ -76,7 +76,3 @@ int EDEMOdl_X_edemo(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* EDEMOdl_X_edemo */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

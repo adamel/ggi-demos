@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2005/09/19 08:19:04 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    Edemo extension initialization.
@@ -186,6 +186,3 @@ int edemoDetach(ggi_visual_t vis)
 
 	return ggiExtensionDetach(vis, _edemoID);
 }	/* edemoDetach */
-
-/* This should be included by exactly _one_ file in each extension library. */
-#include <ggi/internal/ggilibinit.h>

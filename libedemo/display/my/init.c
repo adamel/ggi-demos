@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/09/15 16:33:54 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    Edemo implementation for "my" target - everything in a single file.
@@ -87,7 +87,3 @@ int EDEMOdl_my_edemo(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* EDEMOdl_my_edemo */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>
