@@ -91,23 +91,28 @@ if test "$ac_cv_c_compiler_gnu" = "yes"; then
     GGI_CC_CHECK4_OPTION([std=gnu99])
 
     # Common warning flags
-    CFLAGS="$CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
-    CFLAGS="$CFLAGS -Wno-uninitialized -Wstrict-prototypes -Wswitch"
-    CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
+    AM_CFLAGS="$AM_CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
+    AM_CFLAGS="$AM_CFLAGS -Wno-uninitialized -Wstrict-prototypes -Wswitch"
+    AM_CFLAGS="$AM_CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
 
     # Advanced warning flags
-    CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-    CFLAGS="$CFLAGS -Wuninitialized -Wcast-qual -Wwrite-strings"
+    AM_CFLAGS="$AM_CFLAGS -Wnested-externs -Wredundant-decls"
+    AM_CFLAGS="$AM_CFLAGS -Wuninitialized -Wcast-qual -Wwrite-strings"
     if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
-      CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+      AM_CFLAGS="$AM_CFLAGS -Werror-implicit-function-declaration"
     fi
 
     # Buggy warning flag
-    # CFLAGS="$CFLAGS -Wconversion"
+    # AM_CFLAGS="$AM_CFLAGS -Wconversion"
 
     # Super advanced (only used for building releases)
-    # CFLAGS="$CFLAGS -Werror"
+    # AM_CFLAGS="$AM_CFLAGS -Werror"
 fi
+
+AC_SUBST(AM_CFLAGS)
+AC_SUBST(AM_CPPFLAGS)
+AC_SUBST(AM_LDFLAGS)
+
 
 AC_DEFINE_UNQUOTED(DLLEXT, "${DLLEXT}",
 		[Shared library extension])
