@@ -25,6 +25,8 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
+GGI_SAVE_USER_VARS
+
 LT_INIT([disable-static win32-dll])
 
 dnl ========================================================================
@@ -108,6 +110,8 @@ if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Super advanced (only used for building releases)
     # AM_CFLAGS="$AM_CFLAGS -Werror"
 fi
+
+GGI_RESTORE_USER_VARS
 
 AC_SUBST(AM_CFLAGS)
 AC_SUBST(AM_CPPFLAGS)
