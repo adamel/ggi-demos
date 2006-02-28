@@ -5,7 +5,7 @@ bin_PROGRAMS = 3d alpha_ggis dots ggibench giidemo mandel \
 		testpattern
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
-	-I${top_builddir} ${extra_includes} ${X_CFLAGS}
+	-I${top_builddir} ${X_CFLAGS}
 
 LDADD = -lggi
 
