@@ -2,7 +2,8 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-INCLUDES = -DBUILDING_LIBEDEMO  -I$(top_srcdir)/include $(extra_includes)
+AM_CPPFLAGS += -DBUILDING_LIBEDEMO
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 libedemo_la_LIBADD = $(builtins_libs) -lggi -lgg
 
 lib_LTLIBRARIES = libedemo.la
