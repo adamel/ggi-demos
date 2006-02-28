@@ -1,4 +1,4 @@
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 
 libmy_edemo_la_LIBADD =
 noinst_LTLIBRARIES = libmy_edemo.la
