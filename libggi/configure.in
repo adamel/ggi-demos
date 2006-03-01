@@ -40,10 +40,10 @@ test "x$prefix" = xNONE && prefix=$ac_default_prefix
 test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
 
-GII_INST_PATH
-GII_UNINST_PATH
 GGI_INST_PATH
 GGI_UNINST_PATH
+
+GII_UNINST_PATH
 
 dnl Support the --with-extra-libs and --with-extra-includes command line
 dnl options to 'configure'.
