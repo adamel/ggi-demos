@@ -54,8 +54,7 @@ dnl ========================================================================
 dnl Checks for platform specificas
 
 GGI_CHECK_STRING_FUNCS
-GGI_CC_CHECK4_OPTION([pedantic])
-GGI_CHECK_IMPLICIT_DECLARATIONS
+GGI_CC_SET_DEFAULT_OPTIONS
 
 GGI_DLLEXT
 
@@ -88,28 +87,6 @@ dnl Checks for library functions.
 AC_FUNC_MEMCMP
 AC_CHECK_FUNCS([strcspn strspn strtol strtoul setenv putenv fork kill])
 
-
-if test "$ac_cv_c_compiler_gnu" = "yes"; then
-    GGI_CC_CHECK4_OPTION([std=gnu99])
-
-    # Common warning flags
-    AM_CFLAGS="$AM_CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
-    AM_CFLAGS="$AM_CFLAGS -Wno-uninitialized -Wstrict-prototypes -Wswitch"
-    AM_CFLAGS="$AM_CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
-
-    # Advanced warning flags
-    AM_CFLAGS="$AM_CFLAGS -Wnested-externs -Wredundant-decls"
-    AM_CFLAGS="$AM_CFLAGS -Wuninitialized -Wcast-qual -Wwrite-strings"
-    if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
-      AM_CFLAGS="$AM_CFLAGS -Werror-implicit-function-declaration"
-    fi
-
-    # Buggy warning flag
-    # AM_CFLAGS="$AM_CFLAGS -Wconversion"
-
-    # Super advanced (only used for building releases)
-    # AM_CFLAGS="$AM_CFLAGS -Werror"
-fi
 
 GGI_RESTORE_USER_VARS
 
