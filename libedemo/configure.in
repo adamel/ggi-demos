@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.33 2007/02/02 21:11:22 cegger Exp $
+dnl $Id: configure.in,v 1.34 2007/02/22 20:38:56 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -141,7 +141,7 @@ if test "x$build_x_target" != "xno"; then
     build_x_target="no"
   else
     AC_CHECK_LIB(X11, XOpenDisplay, foo=bar,
-		[build_x_input="no"
+		[build_x_target="no"
 		no_x="yes"], [ $X_LIBS ])
   fi
 fi
