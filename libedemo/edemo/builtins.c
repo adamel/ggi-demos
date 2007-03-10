@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.1 2005/09/15 16:22:00 cegger Exp $
+/* $Id: builtins.c,v 1.2 2005/09/15 16:34:58 cegger Exp $
 ******************************************************************************
 
    Edemo builtin target bindings
@@ -65,7 +65,7 @@ static void *_builtins_get(void * _, const char *symbol)
 	return NULL;
 }
 
-static gg_scope _builtins;
+static struct gg_scope *_builtins;
 
 void _ggiedemoInitBuiltins(void);
 void _ggiedemoExitBuiltins(void);
