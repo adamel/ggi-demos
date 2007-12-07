@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: edemo.h,v 1.2 2004/09/18 12:42:47 cegger Exp $
 ******************************************************************************
 
    Edemo extension internals
@@ -21,7 +21,7 @@
 #ifndef _GGI_EDEMO_INT_H
 #define _GGI_EDEMO_INT_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/edemo.h>
 
 __BEGIN_DECLS
