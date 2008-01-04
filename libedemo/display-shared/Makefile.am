@@ -21,3 +21,4 @@ my_edemo_la_LDFLAGS = -rpath ${displaylibdir} ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/display/my/EXPSYMS
 
+MAINTAINERCLEANFILES = Makefile.in
