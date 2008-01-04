@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: xedemo.h,v 1.2 2004/09/18 12:42:46 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for X target - header.
@@ -18,6 +18,7 @@
 ******************************************************************************
 */
 
+#include <ggi/display/x.h>
 #include <ggi/internal/edemo.h>
 
 /* Function prototypes */
@@ -26,10 +27,7 @@ edemofunc_function2 EDEMO_X_function2;
 
 /* Structure holding private data. (ofcourse we don't need a private structure
    if it isn't used, this is just here to show how to implement one) */
-struct xedemo_priv
-{
+struct ggiedemo_x_priv {
 	int   dummy1;
 	long *dummyptr;
 };
-
-#define XEDEMO_PRIV(vis) ((struct xedemo_priv*) (LIBGGI_EDEMOEXT(vis)->priv))

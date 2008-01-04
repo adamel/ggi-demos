@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.7 2006/02/04 22:31:52 soyt Exp $
 ******************************************************************************
 
    Edemo implementation for X target - initialization.
@@ -18,61 +18,78 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "xedemo.h"
+#include <string.h>
+#include <ggi/internal/edemo_debug.h>
 
+static struct edemo_ops edemo_x_ops = {
+	EDEMO_X_function1,
+	EDEMO_X_function2,
+};
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32_t *dlret)
+static int
+EDEMO_x_exit(struct edemo_context *ctxt)
 {
-	printf("LibEDEMO: GGIopen(%p, %p, %s, %p, %p) called for X_edemo sublib\n",
-	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
+	struct ggiedemo_x_priv *priv = ctxt->priv;
 
-	XEDEMO_PRIV(vis) = malloc(sizeof(struct xedemo_priv));
-	if (XEDEMO_PRIV(vis) == NULL) return GGI_ENOMEM;
+	if (priv != NULL) {
+		free(priv);
+		ctxt->priv = NULL;
+	}
 
-	LIBGGI_EDEMOEXT(vis)->function1 = EDEMO_X_function1;
-	LIBGGI_EDEMOEXT(vis)->function2 = EDEMO_X_function2;
+	return GGI_OK;
+}
 
-	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
-	return 0;
-}	/* GGIopen */
-
-
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int
+EDEMO_x_init(struct edemo_context *ctxt,
+		const char *tgt,
+		const char *args,
+		void *argptr)
 {
-	printf("LibEDEMO: GGIclose(%p, %p) called for X_edemo sublib\n",
-	       vis, dlh);
+	struct ggiedemo_x_priv *ggiedemo_xpriv = NULL;
 
-	free(XEDEMO_PRIV(vis));
+	ctxt->ops = &edemo_x_ops;
 
-	XEDEMO_PRIV(vis) = NULL;
+	LIB_ASSERT(ctxt->priv == NULL, "GGIopen() called the second time?\n");
 
-	return 0;
-}	/* GGIclose */
+	ggiedemo_xpriv = calloc(1, sizeof(struct ggiedemo_x_priv));
+	if (ggiedemo_xpriv == NULL) {
+		return GGI_ENOMEM;
+	}
+	ctxt->priv = ggiedemo_xpriv;
+
+	ctxt->flags = 0x0;
+
+	return GGI_OK;
+}
 
 
-EXPORTFUNC int EDEMOdl_X_edemo(int func, void **funcptr);
+struct edemo_module_context EDEMO_x = {
+	GG_MODULE_INIT("display-x-edemo", 0, 1, EDEMO_MODULE_CONTEXT),
+	EDEMO_x_init,
+	EDEMO_x_exit
+};
 
-int EDEMOdl_X_edemo(int func, void **funcptr)
+static struct edemo_module_context *_EDEMOdl_x[] = {
+	&EDEMO_x,
+	NULL
+};
+
+
+EXPORTFUNC int EDEMOdl_x(int item, void **itemptr);
+
+int EDEMOdl_x(int item, void **itemptr)
 {
-	ggifunc_open **openptr;
-	ggifunc_close **closeptr;
+	struct edemo_module_context ***modulesptr;
 
-	switch (func) {
-	case GGIFUNC_open:
-		openptr = (ggifunc_open **)funcptr;
-		*openptr = GGIopen;
-		return 0;
-	case GGIFUNC_exit:
-		*funcptr = NULL;
-		return 0;
-	case GGIFUNC_close:
-		closeptr = (ggifunc_close **)funcptr;
-		*closeptr = GGIclose;
-		return 0;
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct edemo_module_context ***)itemptr;
+		*modulesptr = _EDEMOdl_x;
+		return GGI_OK;
 	default:
-		*funcptr = NULL;
-	}	/* switch */
-
+		*itemptr = NULL;
+	}
 	return GGI_ENOTFOUND;
-}	/* EDEMOdl_X_edemo */
+}

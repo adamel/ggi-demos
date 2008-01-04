@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: funcs.c,v 1.2 2004/09/18 12:42:46 cegger Exp $
 ******************************************************************************
 
    Edemo implementation for X target - API functions.
@@ -30,18 +30,19 @@
    all symbols are exported by default.
 */
 
-int EDEMO_X_function1(ggi_visual_t vis, int arg1)
+int EDEMO_X_function1(struct edemo_context *ctxt, int arg1)
 {
-	printf("LibEDEMO: EDEMO_X_function1(%p, %d) called\n", vis, arg1);
+	printf("LibEDEMO: EDEMO_X_function1(%p, %d) called\n",
+		(void *)ctxt, arg1);
 
 	return 0;
 }	/* EDEMO_X_function1 */
 
 
-int EDEMO_X_function2(ggi_visual_t vis, int arg1, int arg2)
+int EDEMO_X_function2(struct edemo_context *ctxt, int arg1, int arg2)
 {
 	printf("LibEDEMO: EDEMO_X_function2(%p, %d, %d) called\n",
-	       vis, arg1, arg2);
+	       (void *)ctxt, arg1, arg2);
 
 	return 0;
 }	/* EDEMO_X_function2 */
