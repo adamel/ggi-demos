@@ -1,7 +1,7 @@
-edemoInit
-edemoExit
-edemoAttach
-edemoDetach
-edemoFunction1
-edemoFunction2
-_edemoID
+ggiEdemoInit
+ggiEdemoExit
+ggiEdemoAttach
+ggiEdemoDetach
+ggiEdemoFunction1
+ggiEdemoFunction2
+libggiedemo
