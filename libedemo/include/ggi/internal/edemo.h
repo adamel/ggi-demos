@@ -1,4 +1,4 @@
-/* $Id: edemo.h,v 1.2 2004/09/18 12:42:47 cegger Exp $
+/* $Id: edemo.h,v 1.3 2007/12/07 12:26:32 cegger Exp $
 ******************************************************************************
 
    Edemo extension internals
@@ -24,31 +24,71 @@
 #include <ggi/internal/ggi.h>
 #include <ggi/edemo.h>
 
-__BEGIN_DECLS
-
-/* Exported variables */
-#ifdef BUILDING_LIBEDEMO
-extern ggi_extid    _edemoID;
-#else
-IMPORTVAR ggi_extid _edemoID;
-#endif
-
-__END_DECLS
+struct edemo_context;
 
 /* Data types for the API functions */
-typedef int (edemofunc_function1)(ggi_visual *vis, int arg1);
-typedef int (edemofunc_function2)(ggi_visual *vis, int arg1, int arg2);
+typedef int (edemofunc_function1)(struct edemo_context *ctxt, int arg1);
+typedef int (edemofunc_function2)(struct edemo_context *ctxt,
+				int arg1, int arg2);
 
-typedef struct edemopriv {
-	edemofunc_function1  *function1; /* Ponter to an API function */
-	edemofunc_function2  *function2; /* Ponter to another API function */
-	void *priv;	/* Here sublibs can store visual specific private data.
-			   If you have more than one sublib (for each visual)
-			   that needs private data, just add more pointers or
-			   add the data fields directly in this structure. */
-} edemopriv;
+struct edemo_ops {
+	edemofunc_function1 *function1; /* Pointer to an API function */
+	edemofunc_function2 *function2; /* Pointer to another API function */
+};
+
+#define EDEMO_CONTEXTFLAG_PUBLIC   0x0000ffff
+#define EDEMO_CONTEXTFLAG_PRIVATE  0xffff0000
+
+#define EDEMO_CONTEXTFLAG_OPENING  0x00010000
+#define EDEMO_CONTEXTFLAG_CLOSING  0x00020000
+
+/*
+ * A window is visual augmented with the edemo API.
+ */
+struct edemo_context {
+        struct gg_plugin plugin;
+        
+        uint32_t flags;
+        
+        /* The visual that we manage */
+        struct ggi_visual *vis;
+        
+        /*
+         * I choosed to let the modules handle the ops structure
+         * itself (usualy as a static struct), since it will probably
+         * not be really necessary to set up a stack of functions
+         * implemented in different modules (as in libggi).  - eric
+         */
+        struct edemo_ops *ops;
+        
+        /* plugin private data */
+        void *priv;
+};
+
+
+/*
+ *  MODULE
+ *
+ * A edemo_module_context if a module that defines an initializer for a
+ * edemo_context.
+ */
+typedef int (edemofunc_context_init)(struct edemo_context *,
+                                  const char *,
+                                  const char *,
+                                  void *);
+typedef int (edemofunc_context_exit)(struct edemo_context *);
+
+
+#define EDEMO_MODULE_CONTEXT      0
+struct edemo_module_context {
+        
+        struct gg_module module;
+        edemofunc_context_init *init; /* alloc priv and set up ctxt->ops */
+        edemofunc_context_exit *exit; /* free priv */
+};
 
 /* Used to access the edemopriv structure for a particular visual. */
-#define LIBGGI_EDEMOEXT(vis) ((edemopriv *)LIBGGI_EXT((vis),_edemoID))
+#define EDEMO_PRIV(stem) STEM_API_PRIV(stem, libggiedemo)
+#define EDEMO_CONTEXT(stem) STEM_API_DATA(stem, libggiedemo, struct edemo_context *)
 
 #endif /* _GGI_EDEMO_INT_H */
