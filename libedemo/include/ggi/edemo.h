@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: edemo.h,v 1.2 2004/09/18 12:42:47 cegger Exp $
 ******************************************************************************
 
    Edemo extension API header file
@@ -22,22 +22,29 @@
 #define _GGI_EDEMO_H
 
 #include <ggi/ggi.h>
+#include <ggi/edemo-defs.h>
 
 __BEGIN_DECLS
 
+GGIEDEMOAPIVAR struct gg_api *libggiedemo;
+
+/* Get the master config dir
+ */
+GGIEDEMOAPIFUNC const char *ggiEdemoGetConfDir(void);
+
 /* Extension management
  */
-int edemoInit(void);
-int edemoExit(void);
+GGIEDEMOAPIFUNC int ggiEdemoInit(void);
+GGIEDEMOAPIFUNC int ggiEdemoExit(void);
 
-int edemoAttach(ggi_visual_t vis);
-int edemoDetach(ggi_visual_t vis);
+GGIEDEMOAPIFUNC int ggiEdemoAttach(struct gg_stem *stem);
+GGIEDEMOAPIFUNC int ggiEdemoDetach(struct gg_stem *stem);
 
 /* API functions
  */
 
-int edemoFunction1(ggi_visual_t vis, int arg1);
-int edemoFunction2(ggi_visual_t vis, int arg1, int arg2);
+GGIEDEMOAPIFUNC int ggiEdemoFunction1(struct gg_stem *stem, int arg1);
+GGIEDEMOAPIFUNC int ggiEdemoFunction2(struct gg_stem *stem, int arg1, int arg2);
 
 __END_DECLS
 
