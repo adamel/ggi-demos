@@ -5,8 +5,8 @@
 # ------------			------------------------	--------
 # Displays
 
-display-x-edemo			display/X_edemo.@DLLEXT@
-display-my-edemo		display/my_edemo.@DLLEXT@
+display-x-edemo			display/X_edemo.@DLLEXT@:EDEMOdl_x
+display-my-edemo		display/my_edemo.@DLLEXT@:EDEMOdl_my
 
 
 display-x-edemo			@libggiedemo:EDEMOdl
