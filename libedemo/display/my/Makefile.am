@@ -1,3 +1,4 @@
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggiedemo.display.my"'
 INCLUDES = -I$(top_srcdir)/include
 
 libmy_edemo_la_LIBADD =
