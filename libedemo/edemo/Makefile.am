@@ -9,6 +9,7 @@ libedemo_la_LIBADD = $(builtins_libs) -lggi -lgg
 lib_LTLIBRARIES = libedemo.la
 
 libedemo_la_SOURCES = builtins.c init.c stubs.c
+BUILT_SOURCES = $(top_builddir)/edemo/builtins.inc
 libedemo_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 

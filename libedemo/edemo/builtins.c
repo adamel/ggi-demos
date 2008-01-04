@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.2 2005/09/15 16:34:58 cegger Exp $
+/* $Id: builtins.c,v 1.3 2007/03/10 12:32:39 soyt Exp $
 ******************************************************************************
 
    Edemo builtin target bindings
@@ -20,48 +20,54 @@
 
 #include "config.h"
 #include <ggi/gg.h> /* We use LibGG to manage config files */
-#include <stdio.h>
+#include <ggi/internal/edemo.h>
+#include <ggi/internal/edemo_debug.h>
 #include <string.h>
 
 
-typedef int (ggiedemofunc_dlinit)(int, void **);
-
 #ifdef BUILTIN_DISPLAY_MY
-ggiedemofunc_dlinit EDEMOdl_my_edemo;
+extern struct gg_module EDEMO_my;
 #endif
 #ifdef BUILTIN_DISPLAY_X
-ggiedemofunc_dlinit EDEMOdl_X_edemo;
+extern struct gg_module EDEMO_x;
 #endif
 
 
-struct target {
-	const char *target;
-	ggiedemofunc_dlinit *func;
-};
-
-static struct target _targets[] = {
+static struct gg_module *modules[] = {
 
 #ifdef BUILTIN_DISPLAY_MY
-	{ "EDEMOdl_my_edemo", &EDEMOdl_my_edemo },
+	&EDEMO_my,
 #endif
 #ifdef BUILTIN_DISPLAY_X
-	{ "EDEMOdl_X_edemo", &EDEMOdl_X_edemo },
+	&EDEMO_x,
 #endif
-	{ NULL, NULL }
+	NULL
 };
 
 
-static void *_builtins_get(void * _, const char *symbol)
+static int
+EDEMOdl(int item, void ***itemptr)
 {
-	struct target *t;
+	struct gg_module ***modulesptr;
 
-	for (t = _targets; t->target != NULL; t++) {
-		if (!strcmp(t->target, symbol)) {
-			printf("builtin symbol found: '%s'\n", symbol);
-			return t->func;
-		}
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gg_module ***)itemptr;
+		*modulesptr = modules;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
 	}
-	printf("builtin symbol '%s' not found\n", symbol);
+
+	return GGI_ENOTFOUND;
+}
+
+static void *
+_builtins_get(void * _, const char *symbol)
+{
+	if (!strcmp(symbol, "EDEMOdl"))
+		return (void *)EDEMOdl;
+	DPRINT_LIBS("! builtin symbol '%s' not found\n", symbol);
 	return NULL;
 }
 
@@ -79,3 +85,11 @@ void _ggiedemoExitBuiltins(void)
 {
 	ggDelScope(_builtins);
 }
+
+
+#ifndef HAVE_CONFFILE
+const char const *_ggiedemobuiltinconf[] = {
+#include "builtins.inc"
+	NULL
+};
+#endif /* HAVE_CONFFILE */
