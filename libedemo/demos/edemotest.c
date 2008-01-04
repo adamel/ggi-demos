@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: edemotest.c,v 1.2 2004/09/18 12:42:46 cegger Exp $
 ******************************************************************************
 
    Demo of the EDEMO extension.
@@ -21,69 +21,74 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <ggi/gg.h>
+#include <ggi/gii.h>
 #include <ggi/ggi.h>
 #include <ggi/edemo.h>
 
 
-static int do_demo(ggi_visual_t vis)
+static int do_demo(struct gg_stem *stem)
 {
 	/* Try the API functions */
-	edemoFunction1(vis, 42);
-	edemoFunction2(vis, 17, 4711);
+	ggiEdemoFunction1(stem, 42);
+	ggiEdemoFunction2(stem, 17, 4711);
 
 	return 0;
 }	/* do_demo */
 
 
 
-int main(void)
+int main(int argc, const char *argv[])
 {
 	int rc;
-	ggi_visual_t vis;
+	struct gg_stem *stem;
+	ggi_mode mode;
 
-	/* Initialize LibGGI */
-	if (ggiInit() != 0) {
+	/* Initialize LibGG */
+	if (ggInit() != 0) {
 		fprintf(stderr, "Unable to initialize LibGGI\n");
-		exit(1);
+		exit(EXIT_FAILURE);
 	}
 	
-	/* Initialize EDEMO extension */
-	if (edemoInit() != 0) {
-		ggiPanic("Unable to initialize LibEDEMO extension\n");
+	stem = ggNewStem(libgii, libggi, libggiedemo, NULL);
+	if (stem == NULL) {
+		fprintf(stderr, "%s: unable to create new stem, stem\n",
+			argv[0]);
+		exit(EXIT_FAILURE);
 	}
 
 	/* Open the default visual */
-	if ((vis = ggiOpen(NULL)) == NULL) {
-		ggiPanic("Unable to open default visual\n");
+	rc = ggiOpen(stem, NULL);
+	if (rc < 0) {
+		ggPanic("Unable to open default visual\n");
 	}
 	
 	/* Turn on asynchronous mode (which should always be used) */
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	ggiSetFlags(stem, GGIFLAG_ASYNC);
 	
 	/* Set the default mode */
-	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
-		ggiPanic("Unable to set default mode\n");
+	if (ggiCheckSimpleMode(stem, GGI_AUTO, GGI_AUTO,
+				GGI_AUTO, GT_AUTO, &mode) < 0)
+	{
+		ggPanic("Unable to check default mode\n");
 	}
 	
-	/* Attach the EDEMO extension to the visual */
-	if (edemoAttach(vis) < 0) {
-		ggiPanic("Unable to attach EDEMO extension to visual\n");
+	/* Set the default mode */
+	if (ggiSetMode(stem, &mode) < 0) {
+		ggPanic("Unable to set default mode\n");
 	}
 
 	/* Do demo */
-	rc = do_demo(vis);
-	
-	/* Detach extension from visual */
-	edemoDetach(vis);
+	rc = do_demo(stem);
 
 	/* Close visual */
-	ggiClose(vis);
+	ggiClose(stem);
 
 	/* Deinitialize EDEMO extension */
-	edemoExit();
+	ggDelStem(stem);
 
-	/* Deinitialize LibGGI */
-	ggiExit();
+	/* Deinitialize LibGG */
+	ggExit();
 
 	return 0;
 }	/* main */
