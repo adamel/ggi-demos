@@ -1,4 +1,4 @@
-/* $Id: edemo.h,v 1.3 2007/12/07 12:26:32 cegger Exp $
+/* $Id: edemo.h,v 1.4 2008/01/04 16:02:11 cegger Exp $
 ******************************************************************************
 
    Edemo extension internals
@@ -90,5 +90,15 @@ struct edemo_module_context {
 /* Used to access the edemopriv structure for a particular visual. */
 #define EDEMO_PRIV(stem) STEM_API_PRIV(stem, libggiedemo)
 #define EDEMO_CONTEXT(stem) STEM_API_DATA(stem, libggiedemo, struct edemo_context *)
+
+/*
+******************************************************************************
+ Mirror API as macros for use within targets
+ The difference is, they expect a wmh_context rather than a stem as argument
+******************************************************************************
+*/
+
+#define _ggiEdemoFunction1(ctxt, x)	(ctxt)->ops->function1((ctxt), (x))
+#define _ggiEdemoFunction2(ctxt, x, y)	(ctxt)->ops->function2((ctxt), (x), (y))
 
 #endif /* _GGI_EDEMO_INT_H */
