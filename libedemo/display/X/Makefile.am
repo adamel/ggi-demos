@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggiedemo.display.X"'
-INCLUDES = -I$(top_srcdir)/include $(X_CFLAGS)
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += $(X_CFLAGS)
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libX_edemo_la_LIBADD = $(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)
 noinst_LTLIBRARIES = libX_edemo.la

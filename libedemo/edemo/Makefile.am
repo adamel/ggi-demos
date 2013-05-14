@@ -2,8 +2,11 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS += -DBUILDING_LIBEDEMO -DDEBUG_NAMESPACE='"libggiedemo"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DBUILDING_LIBEDEMO
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggiedemo"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libedemo_la_LIBADD = $(builtins_libs) -lggi -lgg
 lib_LTLIBRARIES = libedemo.la
