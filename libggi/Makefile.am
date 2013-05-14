@@ -6,8 +6,12 @@ bin_PROGRAMS = 3d alpha_ggis dots ggibench giidemo mandel \
 		polar rds shmdemo subdemo te_demo \
 		testpattern
 
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
-	-I${top_builddir} ${X_CFLAGS}
+AM_CPPFLAGS =
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += -I${top_builddir}/include
+AM_CPPFLAGS += -I${top_builddir}
+AM_CPPFLAGS += $(X_CFLAGS)
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 LDADD = -lggi
 
