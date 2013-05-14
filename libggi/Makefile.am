@@ -1,3 +1,5 @@
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = titler vr m4
 
 bin_PROGRAMS = 3d alpha_ggis dots ggibench giidemo mandel \
